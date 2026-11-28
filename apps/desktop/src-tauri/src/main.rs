@@ -93,7 +93,8 @@ fn main() {
             return;
         }
     };
-    let start = recovery::begin_startup(&store, args.iter().any(|a| a == "--safe-mode")).unwrap_or(recovery::StartDecision { mode: StartMode::SafeMode, consecutive_failed_starts: 0, forced_by_user: false });
+    let previous_clean = dir.join("clean-exit").exists();
+    let start = recovery::begin_startup_after(&store, args.iter().any(|a| a == "--safe-mode"), previous_clean).unwrap_or(recovery::StartDecision { mode: StartMode::SafeMode, consecutive_failed_starts: 0, forced_by_user: false });
     let caps = fristy_win::version::capabilities();
     if !caps.version.is_windows11() {
         cli::msg("FRISTY OS", "FRISTY OS requires Windows 11 (64-bit). No changes were made.", true);

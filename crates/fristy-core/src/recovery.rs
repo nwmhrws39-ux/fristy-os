@@ -38,7 +38,16 @@ pub struct StartDecision {
 const K_PENDING: &str = "startup_pending";
 const K_FORCE_SAFE: &str = "force_safe_mode";
 
-/// Call once, as early as possible during startup.
+/// Call once, as early as possible during startup. `previous_exit_clean`
+/// is true when the last run ended normally (user quit, update, sign-out);
+/// such runs are never counted as failed starts, however short they were.
+pub fn begin_startup_after(store: &Store, safe_mode_flag: bool, previous_exit_clean: bool) -> Result<StartDecision> {
+    if previous_exit_clean {
+        store.kv_set(K_PENDING, "0")?;
+    }
+    begin_startup(store, safe_mode_flag)
+}
+
 pub fn begin_startup(store: &Store, safe_mode_flag: bool) -> Result<StartDecision> {
     let failed: u32 = store.kv_get(K_PENDING)?.and_then(|v| v.parse().ok()).unwrap_or(0);
     store.kv_set(K_PENDING, &(failed + 1).to_string())?;
@@ -78,6 +87,19 @@ mod tests {
         mark_healthy(&s).unwrap();
         assert_eq!(begin_startup(&s, false).unwrap().mode, StartMode::Normal);
     }
+    #[test]
+    fn quick_but_clean_exits_never_trigger_safe_mode() {
+        let s = Store::open_in_memory().unwrap();
+        for _ in 0..10 {
+            assert_eq!(begin_startup_after(&s, false, true).unwrap().mode, StartMode::Normal);
+        }
+        // crashes still count
+        for _ in 0..3 {
+            begin_startup_after(&s, false, false).unwrap();
+        }
+        assert_eq!(begin_startup_after(&s, false, false).unwrap().mode, StartMode::SafeMode);
+    }
+
     #[test]
     fn user_can_force_safe_mode() {
         let s = Store::open_in_memory().unwrap();

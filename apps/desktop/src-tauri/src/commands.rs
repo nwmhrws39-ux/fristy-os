@@ -790,6 +790,10 @@ pub fn set_safe_mode(app: AppHandle, on: bool, next_start_only: bool) -> R<()> {
     }
     *st.safe_mode.lock().unwrap() = on;
     fristy_core::recovery::request_safe_mode(&st.store.lock().unwrap(), on).map_err(e)?;
+    if !on {
+        // leaving safe mode: forget earlier failed-start counts
+        fristy_core::recovery::mark_healthy(&st.store.lock().unwrap()).map_err(e)?;
+    }
     if on {
         surfaces::stop_all(&app);
     } else {
