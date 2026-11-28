@@ -27,6 +27,22 @@ jobs:
       - name: End-to-end apply/restore on the real registry (disposable VM only)
         shell: pwsh
         run: cargo test -p fristy-win --target x86_64-pc-windows-msvc --test windows_apply_e2e -- --ignored --nocapture
+      - name: Surface test - FRISTY taskbar really appears (CI VM only)
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $app = Start-Process target\x86_64-pc-windows-msvc\release\FristyOS.exe -ArgumentList "--ci-surface-test" -PassThru
+          $f = "$env:LOCALAPPDATA\FRISTY\ci-surface-test.txt"
+          for ($i = 0; $i -lt 40 -and -not (Test-Path $f); $i++) { Start-Sleep 1 }
+          Start-Sleep 1
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          New-Item -ItemType Directory -Force out | Out-Null
+          $bmp.Save("out\ci-screenshot.png")
+          if (Test-Path $f) { Get-Content $f; Copy-Item $f out\ci-surface-test.txt } else { "no result file (app did not respond)" }
+          Wait-Process -Id $app.Id -Timeout 30 -ErrorAction SilentlyContinue
       - name: Self test on the CI machine (read-only)
         shell: pwsh
         continue-on-error: true

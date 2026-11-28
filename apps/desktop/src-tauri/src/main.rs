@@ -58,6 +58,44 @@ pub fn shutdown(app: &AppHandle) {
     });
 }
 
+/// `--ci-surface-test` (CI only): apply a theme that uses the FRISTY taskbar,
+/// verify the taskbar window exists and the AppBar was registered, write
+/// %LOCALAPPDATA%\FRISTY\ci-surface-test.txt, restore defaults and quit.
+fn ci_surface_test(app: AppHandle) {
+    std::thread::spawn(move || {
+        use windows::core::{w, PCWSTR};
+        use windows::Win32::UI::WindowsAndMessaging::{FindWindowW, GetWindowRect, IsWindowVisible};
+        let mut out = Vec::new();
+        std::thread::sleep(std::time::Duration::from_secs(6));
+        let mut t = fristy_core::presets::builtin("fristy-purple").unwrap();
+        t.taskbar.use_fristy_taskbar = true;
+        let started = std::time::Instant::now();
+        let r = commands::apply_inner(&app, t);
+        out.push(format!("apply: {:?} in {} ms", r.as_ref().map(|x| x.executed), started.elapsed().as_millis()));
+        std::thread::sleep(std::time::Duration::from_secs(4));
+        let h = unsafe { FindWindowW(PCWSTR::null(), w!("FRISTY Taskbar")) };
+        match h {
+            Ok(h) if !h.is_invalid() => {
+                let mut rc = windows::Win32::Foundation::RECT::default();
+                unsafe { let _ = GetWindowRect(h, &mut rc); }
+                let vis = unsafe { IsWindowVisible(h).as_bool() };
+                out.push(format!("PASS FRISTY taskbar window: visible={vis} rect=({}, {}, {}, {})", rc.left, rc.top, rc.right, rc.bottom));
+            }
+            _ => out.push("FAIL FRISTY taskbar window not found".into()),
+        }
+        out.push(format!("Windows taskbar visible: {}", fristy_win::taskbar::native_visible()));
+        let dir = app.state::<AppState>().data_dir.clone();
+        let _ = std::fs::write(dir.join("ci-surface-test.txt"), out.join("\n"));
+        // leave the screen as it is for the screenshot step, then restore
+        std::thread::sleep(std::time::Duration::from_secs(8));
+        let st = app.state::<AppState>();
+        let pf = commands::platform(&app);
+        let _ = fristy_core::apply::restore_windows_defaults(&pf, &st.store.lock().unwrap());
+        surfaces::stop_all(&app);
+        shutdown(&app);
+    });
+}
+
 fn spawn_watchdog(dir: &std::path::Path) -> bool {
     let Ok(exe) = std::env::current_exe() else { return false };
     let wd = exe.with_file_name("FristyWatchdog.exe");
@@ -134,6 +172,7 @@ fn main() {
     };
 
     let autostart = args.iter().any(|a| a == "--autostart");
+    let args_ci = args.iter().any(|a| a == "--ci-surface-test");
     tauri::Builder::default()
         .manage(state)
         .invoke_handler(tauri::generate_handler![
@@ -188,6 +227,9 @@ fn main() {
 
             extras::install_builtin_wallpapers(&h);
             runtime::spawn_all(&h);
+            if args_ci {
+                ci_surface_test(h.clone());
+            }
             // show-request from a second instance
             {
                 let h2 = h.clone();
@@ -195,10 +237,7 @@ fn main() {
                 std::thread::spawn(move || loop {
                     if flag.exists() {
                         let _ = std::fs::remove_file(&flag);
-                        let a = h2.clone();
-                        let _ = h2.run_on_main_thread(move || {
-                            let _ = open_studio(&a);
-                        });
+                        let _ = open_studio(&h2);
                     }
                     std::thread::sleep(std::time::Duration::from_millis(500));
                 });

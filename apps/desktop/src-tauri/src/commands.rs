@@ -115,13 +115,13 @@ fn do_apply(app: &AppHandle, t: Theme) -> R<ApplyReport> {
 }
 
 #[tauri::command]
-pub fn apply_theme(app: AppHandle, theme: serde_json::Value) -> R<ApplyReport> {
+pub async fn apply_theme(app: AppHandle, theme: serde_json::Value) -> R<ApplyReport> {
     let (t, _) = Theme::from_untrusted_json(&theme.to_string()).map_err(e)?;
     do_apply(&app, t)
 }
 
 #[tauri::command]
-pub fn undo(app: AppHandle) -> R<Option<Theme>> {
+pub async fn undo(app: AppHandle) -> R<Option<Theme>> {
     let st = app.state::<AppState>();
     let t = st.store.lock().unwrap().undo().map_err(e)?;
     if let Some(t) = &t {
@@ -131,7 +131,7 @@ pub fn undo(app: AppHandle) -> R<Option<Theme>> {
 }
 
 #[tauri::command]
-pub fn redo(app: AppHandle) -> R<Option<Theme>> {
+pub async fn redo(app: AppHandle) -> R<Option<Theme>> {
     let st = app.state::<AppState>();
     let t = st.store.lock().unwrap().redo().map_err(e)?;
     if let Some(t) = &t {
@@ -171,7 +171,7 @@ fn reapply_without_history(app: &AppHandle, t: Theme) -> R<()> {
 }
 
 #[tauri::command]
-pub fn restore_windows_defaults(app: AppHandle) -> R<RestoreReport> {
+pub async fn restore_windows_defaults(app: AppHandle) -> R<RestoreReport> {
     let st = app.state::<AppState>();
     let rep = {
         let store = st.store.lock().unwrap();
@@ -223,7 +223,7 @@ pub fn save_snapshot(app: AppHandle, label: String) -> R<i64> {
 }
 
 #[tauri::command]
-pub fn restore_snapshot(app: AppHandle, id: i64) -> R<ApplyReport> {
+pub async fn restore_snapshot(app: AppHandle, id: i64) -> R<ApplyReport> {
     let (t, _ns) = app.state::<AppState>().store.lock().unwrap().snapshot(id).map_err(e)?;
     do_apply(&app, t)
 }
@@ -432,7 +432,7 @@ pub fn known_folder(name: String) -> Option<String> {
 // ---- surfaces -------------------------------------------------------------------
 
 #[tauri::command]
-pub fn toggle_surface(app: AppHandle, name: String) -> R<()> {
+pub async fn toggle_surface(app: AppHandle, name: String) -> R<()> {
     let t = app.state::<AppState>().theme.lock().unwrap().clone();
     match name.as_str() {
         "start" => surfaces::toggle_start(&app, &t).map_err(e),
@@ -444,7 +444,7 @@ pub fn toggle_surface(app: AppHandle, name: String) -> R<()> {
 }
 
 #[tauri::command]
-pub fn component(app: AppHandle, name: Component, on: bool) -> R<()> {
+pub async fn component(app: AppHandle, name: Component, on: bool) -> R<()> {
     surfaces::set_component(&app, name, on)
 }
 
@@ -632,7 +632,9 @@ pub fn activate_profile_inner(app: &AppHandle, id: &str) -> R<()> {
 }
 
 #[tauri::command]
-pub fn activate_profile(app: AppHandle, id: String) -> R<()> {
+/// Window-creating commands are async: on Windows, creating a webview from a
+/// synchronous command (which runs on the main thread) deadlocks (wry#583).
+pub async fn activate_profile(app: AppHandle, id: String) -> R<()> {
     activate_profile_inner(&app, &id)
 }
 
@@ -782,7 +784,7 @@ pub async fn update_action(app: AppHandle, action: fristy_core::remote::RemoteAc
 // ---- recovery ----------------------------------------------------------------------------
 
 #[tauri::command]
-pub fn set_safe_mode(app: AppHandle, on: bool, next_start_only: bool) -> R<()> {
+pub async fn set_safe_mode(app: AppHandle, on: bool, next_start_only: bool) -> R<()> {
     let st = app.state::<AppState>();
     if next_start_only {
         fristy_core::recovery::request_safe_mode(&st.store.lock().unwrap(), on).map_err(e)?;
@@ -804,7 +806,7 @@ pub fn set_safe_mode(app: AppHandle, on: bool, next_start_only: bool) -> R<()> {
 }
 
 #[tauri::command]
-pub fn emergency_restore(app: AppHandle) {
+pub async fn emergency_restore(app: AppHandle) {
     surfaces::stop_all(&app);
 }
 
@@ -836,7 +838,7 @@ pub fn native_taskbar_support(st: State<AppState>) -> NativeSupport {
 /// Live preview on the real Windows taskbar (not saved, no history). Ends
 /// with `native_taskbar_preview_end`, which restores the applied look.
 #[tauri::command]
-pub fn native_taskbar_preview(app: AppHandle, taskbar: fristy_core::theme::TaskbarConfig) -> R<fristy_core::native_taskbar::NativeTaskbarPlan> {
+pub async fn native_taskbar_preview(app: AppHandle, taskbar: fristy_core::theme::TaskbarConfig) -> R<fristy_core::native_taskbar::NativeTaskbarPlan> {
     let st = app.state::<AppState>();
     if !st.settings.lock().unwrap().plan.allow_native_taskbar_effect {
         return Err("Turn on 'Customize the Windows taskbar' first".into());
@@ -855,7 +857,7 @@ pub fn native_taskbar_preview(app: AppHandle, taskbar: fristy_core::theme::Taskb
 }
 
 #[tauri::command]
-pub fn native_taskbar_preview_end(app: AppHandle) -> R<()> {
+pub async fn native_taskbar_preview_end(app: AppHandle) -> R<()> {
     let st = app.state::<AppState>();
     let t = st.theme.lock().unwrap().clone();
     let p = plan::plan(&t, &st.caps, &st.settings.lock().unwrap().plan);
@@ -873,7 +875,7 @@ pub fn native_taskbar_preview_end(app: AppHandle) -> R<()> {
 /// Reset only the Windows taskbar: remove effect/shape/overlays and restore
 /// its original alignment, auto-hide and size values.
 #[tauri::command]
-pub fn reset_windows_taskbar(app: AppHandle) -> R<Theme> {
+pub async fn reset_windows_taskbar(app: AppHandle) -> R<Theme> {
     let st = app.state::<AppState>();
     let pf = platform(&app);
     fristy_core::platform::Platform::set_native_taskbar_effect(&pf, apply::normal_effect()).map_err(e)?;
@@ -909,7 +911,7 @@ pub fn restart_explorer() -> R<()> {
 
 /// Start button overlay click: FRISTY Start menu if enabled, else Windows Start.
 #[tauri::command]
-pub fn overlay_start_click(app: AppHandle) -> R<()> {
+pub async fn overlay_start_click(app: AppHandle) -> R<()> {
     let t = app.state::<AppState>().theme.lock().unwrap().clone();
     if t.start_menu.enabled {
         surfaces::toggle_start(&app, &t).map_err(e)

@@ -36,8 +36,9 @@ fn emergency(app: AppHandle) {
         let quit = st.data_dir.join("quit.flag");
         loop {
             if flag.exists() {
-                let a = app.clone();
-                let _ = app.run_on_main_thread(move || crate::surfaces::stop_all(&a));
+                // from this background thread: window operations are marshalled
+                // to the event loop by Tauri without blocking it
+                crate::surfaces::stop_all(&app);
                 let _ = std::fs::remove_file(&flag);
                 crate::commands::notify(&app, "fristy", "FRISTY OS", "Emergency restore", "All FRISTY surfaces were closed and the Windows taskbar was restored.", fristy_core::notifications::Priority::Critical, fristy_core::notifications::Source::Fristy);
             }
@@ -75,11 +76,7 @@ fn policy(app: AppHandle) {
                 // hide/show widgets with the budget
                 let theme = st.theme.lock().unwrap().clone();
                 if !theme.widgets.is_empty() && st.running.lock().unwrap().contains(&fristy_core::plan::Component::Widgets) {
-                    let a = app.clone();
-                    let vis = b.widgets_visible;
-                    let _ = app.run_on_main_thread(move || {
-                        let _ = crate::surfaces::sync_widgets(&a, &theme, vis);
-                    });
+                    let _ = crate::surfaces::sync_widgets(&app, &theme, b.widgets_visible);
                 }
                 last = Some(b.clone());
             }
@@ -102,21 +99,15 @@ fn policy(app: AppHandle) {
                 let want = fristy_core::profiles::evaluate(&rules, &ctx).map(String::from);
                 if want.is_some() && want != last_rule_profile && want != st.settings.lock().unwrap().active_profile {
                     let id = want.clone().unwrap();
-                    let a = app.clone();
-                    let _ = app.run_on_main_thread(move || {
-                        if let Err(e) = crate::commands::activate_profile_inner(&a, &id) {
-                            log::warn!("rule profile switch failed: {e}");
-                        }
-                    });
+                    if let Err(e) = crate::commands::activate_profile_inner(&app, &id) {
+                        log::warn!("rule profile switch failed: {e}");
+                    }
                 }
                 last_rule_profile = want;
             }
             // Explorer resets composition on Start/hover/theme events
             fristy_win::platform::reapply_native_effect();
-            {
-                let a = app.clone();
-                let _ = app.run_on_main_thread(move || crate::surfaces::follow_overlays(&a));
-            }
+            crate::surfaces::follow_overlays(&app);
             auto_theme(&app);
             std::thread::sleep(Duration::from_millis(1000));
         }
@@ -146,12 +137,9 @@ fn auto_theme(app: &AppHandle) {
         return;
     }
     let Some(t) = fristy_core::presets::builtin(want).or_else(|| st.store.lock().unwrap().user_themes().ok()?.into_iter().find(|t| &t.id == want)) else { return };
-    let a = app.clone();
-    let _ = app.run_on_main_thread(move || {
-        if let Err(e) = crate::commands::apply_inner(&a, t) {
-            log::warn!("auto theme: {e}");
-        }
-    });
+    if let Err(e) = crate::commands::apply_inner(app, t) {
+        log::warn!("auto theme: {e}");
+    }
 }
 
 /// Push the window list to taskbar/dock surfaces when it changes.
@@ -175,11 +163,8 @@ fn windows_events(app: AppHandle) {
             let mons = serde_json::to_string(&fristy_win::windows_list::monitors()).unwrap_or_default();
             if mons != last_mons {
                 if !last_mons.is_empty() && running.contains(&fristy_core::plan::Component::Taskbar) {
-                    let a = app.clone();
                     let theme = st.theme.lock().unwrap().clone();
-                    let _ = app.run_on_main_thread(move || {
-                        let _ = crate::surfaces::start_taskbar(&a, &theme);
-                    });
+                    let _ = crate::surfaces::start_taskbar(&app, &theme);
                 }
                 last_mons = mons;
             }
