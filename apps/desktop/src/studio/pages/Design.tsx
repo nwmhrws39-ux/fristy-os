@@ -93,7 +93,7 @@ export function TaskbarPage() {
           <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-[12px] space-y-2">
             <p><b>On this Windows build ({sup.build}) Windows protects its taskbar's look.</b> FRISTY can change its <b>colour</b> (official Windows accent colour, works on every build), alignment, auto-hide and shape. Full transparency, blur and gradients are drawn over by Explorer and would need code injection, which FRISTY never does.</p>
             <p>For complete control, use the FRISTY taskbar and hide the Windows one (fully reversible — Ctrl+Alt+Shift+F12 brings it back).</p>
-            <Button small onClick={() => { saveSettings({ ...settings, plan: { ...settings.plan, allow_hide_native_taskbar: true } }); set("taskbar.use_fristy_taskbar", true); toast("Switched to the FRISTY taskbar — press Apply now", "ok"); }}>Use FRISTY taskbar with full control</Button>
+            <Button small onClick={() => { saveSettings({ ...settings, plan: { ...settings.plan, allow_hide_native_taskbar: true } }); set("taskbar.use_fristy_taskbar", true); set("start_menu.enabled", true); set("taskbar.style", "full_width"); set("taskbar.surface.corner_radius", 0); toast("Switched to the FRISTY taskbar and Start menu — press Apply now", "ok"); }}>Use FRISTY taskbar with full control</Button>
           </div>
         )}
         {unsupportedHere.length > 0 && (
@@ -213,7 +213,7 @@ const ALL_SECTIONS: { id: StartSection; label: string }[] = [
 ];
 
 export function StartPage() {
-  const { draft, set } = useStudio();
+  const { draft, set, settings, saveSettings } = useStudio();
   const s = draft.start_menu;
   const move = (i: number, d: number) => {
     const a = [...s.sections];
@@ -227,6 +227,7 @@ export function StartPage() {
       <Preview start />
       <Section title="FRISTY Start menu" desc="An independent launcher opened from the FRISTY taskbar's Start button. The Windows Start menu stays available (Win key).">
         <Toggle label="Enable FRISTY Start menu" checked={s.enabled} onChange={(v) => set("start_menu.enabled", v)} />
+        <Toggle label="Windows key opens the FRISTY Start menu" checked={settings.win_key_opens_fristy_start} onChange={(v) => saveSettings({ ...settings, win_key_opens_fristy_start: v })} hint="Only a lone Win press is redirected; Win+E, Win+D and all other shortcuts keep working. Ctrl+Esc opens the Windows Start menu." />
         <Select label="Style" value={s.layout} options={[{ value: "windows11", label: "Windows 11 style" }, { value: "windows10", label: "Windows 10 style" }, { value: "launcher", label: "macOS-inspired launcher" }, { value: "fullscreen", label: "Fullscreen" }, { value: "compact", label: "Compact" }]} onChange={(v) => set("start_menu.layout", v)} />
         <Segmented label="Layout" value={s.grid ? "grid" : "list"} options={[{ value: "grid", label: "Grid" }, { value: "list", label: "List" }]} onChange={(v) => set("start_menu.grid", v === "grid")} />
         {s.grid && <Slider label="Columns" value={s.columns} min={3} max={10} onChange={(v) => set("start_menu.columns", v)} />}

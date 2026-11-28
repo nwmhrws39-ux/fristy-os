@@ -44,3 +44,47 @@ pub fn clock_rect() -> Option<RECT> {
         .or_else(|| find_by(&a, &root, UIA_AutomationIdPropertyId, "SystemTrayIcon"))
         .or_else(|| find_by(&a, &root, UIA_AutomationIdPropertyId, "ClockButton"))
 }
+
+/// One element of the Windows taskbar's UI Automation tree.
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct UiNode {
+    pub depth: usize,
+    pub name: String,
+    pub automation_id: String,
+    pub class: String,
+    pub control_type: i32,
+    pub rect: (i32, i32, i32, i32),
+}
+
+/// Walk the UIA tree under a top-level window class (diagnostics / locating
+/// tray icons). Read-only.
+pub fn dump(window_class: &str, max: usize) -> Vec<UiNode> {
+    let mut out = Vec::new();
+    let Some(a) = automation() else { return out };
+    let Ok(h) = (unsafe { windows::Win32::UI::WindowsAndMessaging::FindWindowW(&windows::core::HSTRING::from(window_class), windows::core::PCWSTR::null()) }) else { return out };
+    let Ok(root) = (unsafe { a.ElementFromHandle(h) }) else { return out };
+    let Ok(walker) = (unsafe { a.ControlViewWalker() }) else { return out };
+    fn rec(w: &IUIAutomationTreeWalker, el: &IUIAutomationElement, depth: usize, out: &mut Vec<UiNode>, max: usize) {
+        if out.len() >= max || depth > 12 {
+            return;
+        }
+        unsafe {
+            let r = el.CurrentBoundingRectangle().unwrap_or_default();
+            out.push(UiNode {
+                depth,
+                name: el.CurrentName().map(|b| b.to_string()).unwrap_or_default(),
+                automation_id: el.CurrentAutomationId().map(|b| b.to_string()).unwrap_or_default(),
+                class: el.CurrentClassName().map(|b| b.to_string()).unwrap_or_default(),
+                control_type: el.CurrentControlType().map(|c| c.0).unwrap_or(0),
+                rect: (r.left, r.top, r.right, r.bottom),
+            });
+            let mut c = w.GetFirstChildElement(el).ok();
+            while let Some(ch) = c {
+                rec(w, &ch, depth + 1, out, max);
+                c = w.GetNextSiblingElement(&ch).ok();
+            }
+        }
+    }
+    rec(&walker, &root, 0, &mut out, max);
+    out
+}

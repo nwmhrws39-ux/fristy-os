@@ -82,7 +82,7 @@ export interface Settings {
   language: "en" | "he"; plan: PlanOptions; gaming: GamingSettings; autostart: boolean; store_host: string | null;
   trust: { publishers: Record<string, string> }; remote_port: number; context_menu: MenuAction[]; rules: Rule[]; active_profile: string | null;
   dnd: DndProfile[]; playlists: unknown[]; monitors: unknown[]; live_wallpaper: string | null; pointer_trails: number; click_visualizer: boolean;
-  cursor_highlight: boolean; switcher_hotkey: boolean; pinned_apps: string[]; dock_apps: string[]; start_pins: string[]; auto_theme: AutoTheme; ai_provider: "offline" | "fristy_ai"; analytics: boolean;
+  cursor_highlight: boolean; switcher_hotkey: boolean; pinned_apps: string[]; dock_apps: string[]; start_pins: string[]; auto_theme: AutoTheme; win_key_opens_fristy_start: boolean; ai_provider: "offline" | "fristy_ai"; analytics: boolean;
   last_catalog_generated_at: number;
 }
 export interface Boot {

@@ -39,12 +39,37 @@ pub fn native_present() -> bool {
     !tray_windows().is_empty()
 }
 
+/// While FRISTY's taskbar replaces the Windows one, the Windows taskbar is
+/// switched to auto-hide (so it stops reserving the bottom of the screen and
+/// FRISTY's bar can sit at the very bottom) and its window is hidden. The
+/// previous auto-hide state is saved to a file so that the watchdog — a
+/// separate process — can restore it too.
+static HIDDEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+fn autohide_file() -> std::path::PathBuf {
+    crate::platform::fristy_data_dir().join("native-autohide-before-hide.txt")
+}
+
 pub fn set_native_visible(visible: bool) -> Result<(), PlatformError> {
     let wins = tray_windows();
+    if visible {
+        HIDDEN.store(false, std::sync::atomic::Ordering::SeqCst);
+        if let Ok(prev) = std::fs::read_to_string(autohide_file()) {
+            let _ = set_native_auto_hide(prev.trim() == "true");
+            let _ = std::fs::remove_file(autohide_file());
+        }
+    }
     if wins.is_empty() {
         // Explorer not running (e.g. restarting). Nothing to hide; for show
         // the caller may restart Explorer via `restart_explorer_if_missing`.
         return if visible { Ok(()) } else { Err(PlatformError::Api("Explorer taskbar not found".into())) };
+    }
+    if !visible && !HIDDEN.swap(true, std::sync::atomic::Ordering::SeqCst) {
+        if !autohide_file().exists() {
+            let _ = std::fs::create_dir_all(crate::platform::fristy_data_dir());
+            let _ = std::fs::write(autohide_file(), native_auto_hide().to_string());
+        }
+        let _ = set_native_auto_hide(true);
     }
     for h in wins {
         unsafe {
@@ -52,6 +77,20 @@ pub fn set_native_visible(visible: bool) -> Result<(), PlatformError> {
         }
     }
     Ok(())
+}
+
+/// Explorer can show its taskbar again (auto-hide slide-in, Explorer
+/// restart). Called every second while FRISTY's taskbar replaces it.
+pub fn keep_native_hidden() {
+    if HIDDEN.load(std::sync::atomic::Ordering::SeqCst) {
+        for h in tray_windows() {
+            unsafe {
+                if IsWindowVisible(h).as_bool() {
+                    let _ = ShowWindow(h, SW_HIDE);
+                }
+            }
+        }
+    }
 }
 
 pub fn native_visible() -> bool {

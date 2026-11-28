@@ -35,7 +35,7 @@ const defaultSettings = (): T.Settings => ({
   autostart: false, store_host: null, trust: { publishers: {} }, remote_port: 47820,
   context_menu: (builtin.context_menu as unknown as T.MenuAction[]).map((a) => ({ ...a, enabled: false })), rules: [], active_profile: null,
   dnd: [{ name: "Gaming", enabled: false, allow_apps: [], allow_priority_at_least: "high", schedule: null }], playlists: [], monitors: [], live_wallpaper: null,
-  pointer_trails: 0, click_visualizer: false, cursor_highlight: false, switcher_hotkey: true, pinned_apps: [], dock_apps: [], start_pins: [], auto_theme: { enabled: false, follow_windows: true, light_theme: "minimal-white", dark_theme: "fristy-purple", light_at_min: 420, dark_at_min: 1140 }, ai_provider: "offline", analytics: false,
+  pointer_trails: 0, click_visualizer: false, cursor_highlight: false, switcher_hotkey: true, pinned_apps: [], dock_apps: [], start_pins: [], win_key_opens_fristy_start: true, auto_theme: { enabled: false, follow_windows: true, light_theme: "minimal-white", dark_theme: "fristy-purple", light_at_min: 420, dark_at_min: 1140 }, ai_provider: "offline", analytics: false,
   last_catalog_generated_at: 0,
 });
 let previewSettings = defaultSettings();

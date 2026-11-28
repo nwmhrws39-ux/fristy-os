@@ -43,6 +43,8 @@ pub struct Settings {
     /// AppsFolder ids pinned in the FRISTY Start menu
     pub start_pins: Vec<String>,
     pub auto_theme: AutoTheme,
+    /// Lone Win key opens the FRISTY Start menu (while it is enabled).
+    pub win_key_opens_fristy_start: bool,
     pub ai_provider: AiProvider,
     /// Always false; FRISTY ships without analytics. Kept so the setting is explicit.
     pub analytics: bool,
@@ -104,6 +106,7 @@ impl Default for Settings {
             dock_apps: vec![],
             start_pins: vec![],
             auto_theme: AutoTheme::default(),
+            win_key_opens_fristy_start: true,
             ai_provider: AiProvider::Offline,
             analytics: false,
             last_catalog_generated_at: 0,

@@ -341,6 +341,7 @@ pub fn set_component(app: &AppHandle, c: Component, on: bool) -> Result<(), Stri
 
 /// Emergency: destroy every surface, release AppBars, show native taskbar.
 pub fn stop_all(app: &AppHandle) {
+    fristy_win::winkey::set_active(false);
     stop_taskbar(app);
     stop_live_wallpaper(app);
     for (label, w) in app.webview_windows() {

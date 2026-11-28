@@ -231,6 +231,15 @@ fn main() {
                 .build(app)?;
 
             extras::install_builtin_wallpapers(&h);
+            {
+                let h3 = h.clone();
+                fristy_win::winkey::install(move || {
+                    let t = h3.state::<AppState>().theme.lock().unwrap().clone();
+                    if let Err(e) = surfaces::toggle_start(&h3, &t) {
+                        log::warn!("Win key → Start: {e}");
+                    }
+                });
+            }
             runtime::spawn_all(&h);
             if args_ci {
                 ci_surface_test(h.clone());

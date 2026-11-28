@@ -157,6 +157,19 @@ fn analyze(p: &Path) -> String {
 
 /// Returns Some(exit code) if a CLI action was handled.
 pub fn run(args: &[String]) -> Option<i32> {
+    if args.iter().any(|a| a == "--dump-taskbar-uia") {
+        let mut txt = String::new();
+        for cls in ["Shell_TrayWnd", "TopLevelWindowForOverflowXamlIsland", "NotifyIconOverflowWindow"] {
+            txt += &format!("=== {cls}\n");
+            for n in fristy_win::uia::dump(cls, 400) {
+                txt += &format!("{}{} | id={} | class={} | type={} | {:?}\n", "  ".repeat(n.depth), n.name, n.automation_id, n.class, n.control_type, n.rect);
+            }
+        }
+        let dir = fristy_win::platform::fristy_data_dir();
+        let _ = std::fs::create_dir_all(&dir);
+        let _ = std::fs::write(dir.join("taskbar-uia.txt"), txt);
+        return Some(0);
+    }
     if args.iter().any(|a| a == "--self-test") {
         return Some(self_test());
     }

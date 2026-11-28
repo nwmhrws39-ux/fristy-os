@@ -105,6 +105,12 @@ fn policy(app: AppHandle) {
                 }
                 last_rule_profile = want;
             }
+            {
+                let want = !*st.safe_mode.lock().unwrap() && st.settings.lock().unwrap().win_key_opens_fristy_start && st.theme.lock().unwrap().start_menu.enabled && st.running.lock().unwrap().contains(&fristy_core::plan::Component::StartMenu);
+                if fristy_win::winkey::is_active() != want {
+                    fristy_win::winkey::set_active(want);
+                }
+            }
             // Explorer resets composition on Start/hover/theme events
             fristy_win::platform::reapply_native_effect();
             crate::surfaces::follow_overlays(&app);

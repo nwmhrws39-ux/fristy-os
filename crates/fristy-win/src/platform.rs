@@ -15,6 +15,7 @@ pub fn reapply_native_effect() {
         let _ = taskbar::set_native_effect(fx);
     }
     taskbar::reapply_native_shape();
+    taskbar::keep_native_hidden();
 }
 
 pub type ComponentHook = Arc<dyn Fn(Component, bool) -> Result<(), String> + Send + Sync>;
