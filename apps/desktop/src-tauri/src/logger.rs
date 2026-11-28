@@ -10,7 +10,7 @@ impl log::Log for FileLog {
         m.level() <= log::Level::Info
     }
     fn log(&self, r: &log::Record) {
-        if !self.enabled(r.metadata()) || !r.target().starts_with("fristy") {
+        if !self.enabled(r.metadata()) || !r.target().to_ascii_lowercase().starts_with("fristy") {
             return;
         }
         if let Some(f) = self.0.lock().unwrap().as_mut() {
