@@ -31,6 +31,29 @@ pub fn platform(app: &AppHandle) -> WinPlatform {
     WinPlatform::new(lib, Arc::new(move |c, on| surfaces::set_component(&a, c, on)))
 }
 
+/// Platform whose component start/stop requests are only *recorded*. Used
+/// while the database lock is held: creating windows needs the event loop,
+/// which may itself be waiting for that lock (deadlock). Run the recorded
+/// requests with `run_deferred` after the lock is released.
+pub fn deferred_platform(app: &AppHandle) -> (WinPlatform, Arc<std::sync::Mutex<Vec<(Component, bool)>>>) {
+    let q: Arc<std::sync::Mutex<Vec<(Component, bool)>>> = Default::default();
+    let q2 = q.clone();
+    let lib = app.state::<AppState>().library.clone();
+    (WinPlatform::new(lib, Arc::new(move |c, on| { q2.lock().unwrap().push((c, on)); Ok(()) })), q)
+}
+
+pub fn run_deferred(app: &AppHandle, q: &std::sync::Mutex<Vec<(Component, bool)>>) -> Vec<String> {
+    let reqs = std::mem::take(&mut *q.lock().unwrap());
+    let mut errs = Vec::new();
+    for (c, on) in reqs {
+        if let Err(e) = surfaces::set_component(app, c, on) {
+            log::warn!("component {c:?} -> {on}: {e}");
+            errs.push(format!("{c:?}: {e}"));
+        }
+    }
+    errs
+}
+
 #[derive(Serialize)]
 pub struct Boot {
     pub version: String,
@@ -45,7 +68,7 @@ pub struct Boot {
     pub emergency_hotkey: &'static str,
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn boot(st: State<AppState>) -> R<Boot> {
     let store = st.store.lock().unwrap();
     Ok(Boot {
@@ -62,7 +85,7 @@ pub fn boot(st: State<AppState>) -> R<Boot> {
     })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn presets() -> Vec<Theme> {
     fristy_core::presets::builtin_themes()
 }
@@ -76,7 +99,7 @@ pub struct Validated {
 }
 
 /// Sanitize a candidate theme and compute what applying it would do.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn preview_theme(st: State<AppState>, theme: serde_json::Value) -> R<Validated> {
     let (t, issues) = Theme::from_untrusted_json(&theme.to_string()).map_err(e)?;
     let p = plan::plan(&t, &st.caps, &st.settings.lock().unwrap().plan);
@@ -97,10 +120,16 @@ fn do_apply(app: &AppHandle, t: Theme) -> R<ApplyReport> {
     let prev = st.theme.lock().unwrap().clone();
     // components read the theme from state, so set it before executing
     *st.theme.lock().unwrap() = t.clone();
+    let (pf, queue) = deferred_platform(app);
     let res = {
         let store = st.store.lock().unwrap();
-        apply::apply(&platform(app), &store, &t, &p, Some(&prev))
+        apply::apply(&pf, &store, &t, &p, Some(&prev))
     };
+    // database lock released — now it is safe to create/destroy windows
+    let surface_errors = if res.is_ok() { run_deferred(app, &queue) } else { Vec::new() };
+    if !surface_errors.is_empty() {
+        notify(app, "fristy", "FRISTY OS", "Some FRISTY surfaces could not start", &surface_errors.join("\n"), fristy_core::notifications::Priority::High, fristy_core::notifications::Source::Fristy);
+    }
     match res {
         Ok(r) => {
             let _ = app.emit("theme-changed", &t);
@@ -173,10 +202,12 @@ fn reapply_without_history(app: &AppHandle, t: Theme) -> R<()> {
 #[tauri::command]
 pub async fn restore_windows_defaults(app: AppHandle) -> R<RestoreReport> {
     let st = app.state::<AppState>();
+    let (pf, queue) = deferred_platform(&app);
     let rep = {
         let store = st.store.lock().unwrap();
-        apply::restore_windows_defaults(&platform(&app), &store).map_err(e)?
+        apply::restore_windows_defaults(&pf, &store).map_err(e)?
     };
+    run_deferred(&app, &queue);
     surfaces::stop_all(&app);
     for a in &st.settings.lock().unwrap().context_menu {
         let _ = fristy_win::context_menu::unregister(a);
@@ -188,24 +219,24 @@ pub async fn restore_windows_defaults(app: AppHandle) -> R<RestoreReport> {
     Ok(rep)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn restore_setting(app: AppHandle, key: String, name: String) -> R<bool> {
     let st = app.state::<AppState>();
     let store = st.store.lock().unwrap();
     apply::restore_one(&platform(&app), &store, &key, &name).map_err(e)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn originals(st: State<AppState>) -> R<Vec<fristy_core::backup::OriginalValue>> {
     st.store.lock().unwrap().originals().map_err(e)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn snapshots(st: State<AppState>) -> R<Vec<SnapshotMeta>> {
     st.store.lock().unwrap().snapshots().map_err(e)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn save_snapshot(app: AppHandle, label: String) -> R<i64> {
     let st = app.state::<AppState>();
     let t = st.theme.lock().unwrap().clone();
@@ -228,36 +259,36 @@ pub async fn restore_snapshot(app: AppHandle, id: i64) -> R<ApplyReport> {
     do_apply(&app, t)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn delete_snapshot(st: State<AppState>, id: i64) -> R<()> {
     st.store.lock().unwrap().delete_snapshot(id).map_err(e)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn user_themes(st: State<AppState>) -> R<Vec<Theme>> {
     st.store.lock().unwrap().user_themes().map_err(e)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn save_user_theme(st: State<AppState>, theme: serde_json::Value) -> R<Theme> {
     let (t, _) = Theme::from_untrusted_json(&theme.to_string()).map_err(e)?;
     st.store.lock().unwrap().save_user_theme(&t).map_err(e)?;
     Ok(t)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn delete_user_theme(st: State<AppState>, id: String) -> R<()> {
     st.store.lock().unwrap().delete_user_theme(&id).map_err(e)
 }
 
 /// Import theme JSON (from a file the user picked in the UI).
-#[tauri::command]
+#[tauri::command(async)]
 pub fn import_theme(json: String) -> R<Validated> {
     let (t, issues) = Theme::from_untrusted_json(&json).map_err(e)?;
     Ok(Validated { lint: t.lint(), plan: ApplyPlan::default(), theme: t, issues })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn set_settings(app: AppHandle, settings: Settings) -> R<Settings> {
     let st = app.state::<AppState>();
     let mut s = settings;
@@ -289,7 +320,7 @@ pub struct AiResult {
     pub issues: Vec<Issue>,
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn ai_design(st: State<AppState>, request: String) -> R<AiResult> {
     if request.len() > 2000 {
         return Err("request too long".into());
@@ -303,17 +334,17 @@ pub fn ai_design(st: State<AppState>, request: String) -> R<AiResult> {
 
 // ---- metrics / budget -------------------------------------------------------
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn metrics(st: State<AppState>) -> Snapshot {
     st.sampler.lock().unwrap().sample()
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn budget(st: State<AppState>) -> Option<fristy_core::gaming::Budget> {
     st.budget.lock().unwrap().clone()
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn health(st: State<AppState>) -> fristy_core::metrics::HealthScore {
     let s = st.sampler.lock().unwrap().sample();
     let min_free = s.disks.iter().map(|d| d.free_bytes as f32 / d.total_bytes.max(1) as f32 * 100.0).fold(None, |a: Option<f32>, v| Some(a.map_or(v, |a| a.min(v))));
@@ -329,17 +360,17 @@ pub fn health(st: State<AppState>) -> fristy_core::metrics::HealthScore {
 
 // ---- windows / apps -----------------------------------------------------------
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn list_windows() -> Vec<fristy_win::windows_list::WindowInfo> {
     fristy_win::windows_list::list_windows()
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn monitors() -> Vec<fristy_win::windows_list::MonitorInfo> {
     fristy_win::windows_list::monitors()
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn window_action(hwnd: isize, action: String) -> R<()> {
     use fristy_win::windows_list as wl;
     let h = wl::hwnd(hwnd);
@@ -360,7 +391,7 @@ pub fn window_action(hwnd: isize, action: String) -> R<()> {
     Ok(())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn snap_window(hwnd: isize, monitor: usize, x: f32, y: f32, w: f32, h: f32) -> R<()> {
     let m = fristy_win::windows_list::monitors();
     let m = m.get(monitor).ok_or("no such monitor")?;
@@ -372,13 +403,13 @@ pub fn snap_window(hwnd: isize, monitor: usize, x: f32, y: f32, w: f32, h: f32) 
     Ok(())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn thumbnail(window: tauri::WebviewWindow, src: isize, rect: [i32; 4]) -> R<isize> {
     let dest = window.hwnd().map_err(e)?.0 as isize;
     fristy_win::windows_list::thumbnail_register(fristy_win::windows_list::hwnd(dest), fristy_win::windows_list::hwnd(src), rect, 255).map_err(e)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn thumbnail_close(id: isize) {
     fristy_win::windows_list::thumbnail_unregister(id)
 }
@@ -404,12 +435,12 @@ pub async fn file_icon(path: String) -> Option<String> {
     .flatten()
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn launch(target: String) -> R<()> {
     fristy_win::apps::launch(&target).map_err(e)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn reveal(path: String) -> R<()> {
     fristy_win::apps::reveal(&path).map_err(e)
 }
@@ -424,7 +455,7 @@ pub async fn search_files(query: String) -> Vec<fristy_win::apps::RecentFile> {
     tauri::async_runtime::spawn_blocking(move || fristy_win::apps::search_files(&query, 30)).await.unwrap_or_default()
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn known_folder(name: String) -> Option<String> {
     fristy_win::apps::known_folder_by_name(&name)
 }
@@ -448,7 +479,7 @@ pub async fn component(app: AppHandle, name: Component, on: bool) -> R<()> {
     surfaces::set_component(&app, name, on)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn widget_to_bottom(window: tauri::WebviewWindow) {
     if let Ok(h) = window.hwnd() {
         surfaces::send_to_bottom(h.0 as isize);
@@ -544,24 +575,24 @@ pub async fn quick_set(app: AppHandle, control: String, value: serde_json::Value
     r
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn power_action(action: fristy_win::system::PowerAction) -> R<()> {
     fristy_win::system::power(action).map_err(e)
 }
 
 // ---- notifications --------------------------------------------------------------
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn notifications(st: State<AppState>, filter: Option<Filter>) -> Vec<Notification> {
     st.notifications.lock().unwrap().query(&filter.unwrap_or_default()).into_iter().cloned().collect()
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn notification_read(st: State<AppState>, id: u64) {
     st.notifications.lock().unwrap().mark_read(id)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn notifications_clear(st: State<AppState>, app_id: String) {
     st.notifications.lock().unwrap().clear_app(&app_id)
 }
@@ -577,12 +608,12 @@ pub fn notify(app: &AppHandle, app_id: &str, app_name: &str, title: &str, body: 
 
 // ---- profiles -------------------------------------------------------------------
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn profiles(st: State<AppState>) -> Vec<Profile> {
     st.profiles()
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn save_profile(st: State<AppState>, profile: Profile) -> R<Profile> {
     let mut p = profile;
     p.sanitize();
@@ -596,7 +627,7 @@ pub fn save_profile(st: State<AppState>, profile: Profile) -> R<Profile> {
     Ok(p)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn delete_profile(st: State<AppState>, id: String) -> R<()> {
     st.store.lock().unwrap().delete_profile(&id).map_err(e)
 }
@@ -639,7 +670,7 @@ pub async fn activate_profile(app: AppHandle, id: String) -> R<()> {
 }
 
 /// Capture the current window positions into a profile layout.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn capture_layout() -> Vec<fristy_core::profiles::WindowSlot> {
     let mons = fristy_win::windows_list::monitors();
     fristy_win::windows_list::list_windows()
@@ -665,7 +696,7 @@ pub fn capture_layout() -> Vec<fristy_core::profiles::WindowSlot> {
 
 // ---- context menu -----------------------------------------------------------------
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn context_menu_save(app: AppHandle, actions: Vec<MenuAction>) -> R<Vec<MenuAction>> {
     let exe = std::env::current_exe().map_err(e)?.to_string_lossy().into_owned();
     for a in &actions {
@@ -687,32 +718,32 @@ pub fn context_menu_save(app: AppHandle, actions: Vec<MenuAction>) -> R<Vec<Menu
 
 // ---- store -------------------------------------------------------------------------
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn installed_packages(st: State<AppState>) -> Vec<InstalledPackage> {
     package::installed(&st.library)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn package_versions(st: State<AppState>, kind: PackageKind, id: String) -> Vec<String> {
     package::versions(&st.library, kind, &id)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn verify_package(st: State<AppState>, path: String) -> R<package::Verified> {
     package::verify(std::path::Path::new(&path), &st.settings.lock().unwrap().trust).map_err(e)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn install_package(app: AppHandle, path: String) -> R<InstalledPackage> {
     crate::store::install_local(&app, std::path::Path::new(&path))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn uninstall_package(st: State<AppState>, kind: PackageKind, id: String) -> R<()> {
     package::uninstall(&st.library, kind, &id).map_err(e)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn set_package_version(st: State<AppState>, kind: PackageKind, id: String, version: String) -> R<()> {
     package::set_current_version(&st.library, kind, &id, &version).map_err(e)
 }
@@ -728,7 +759,7 @@ pub async fn store_install(app: AppHandle, id: String) -> R<InstalledPackage> {
 }
 
 /// Launch a staged FRISTY application installer, only on explicit user request.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn run_staged_installer(st: State<AppState>, path: String) -> R<()> {
     let p = std::path::Path::new(&path).canonicalize().map_err(e)?;
     let lib = st.library.canonicalize().map_err(e)?;
@@ -740,35 +771,35 @@ pub fn run_staged_installer(st: State<AppState>, path: String) -> R<()> {
 
 // ---- ecosystem ------------------------------------------------------------------------
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn ecosystem() -> Vec<fristy_core::integrations::AppStatus> {
     fristy_win::ecosystem::discover().into_iter().map(|(s, _)| s).collect()
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn ecosystem_launch(id: String) -> R<()> {
     fristy_win::ecosystem::launch(&id)
 }
 
 // ---- remote (phone updates) -----------------------------------------------------------
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn remote_info(app: AppHandle) -> serde_json::Value {
     crate::remote_server::info(&app)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn remote_enable(app: AppHandle, on: bool) -> R<serde_json::Value> {
     crate::remote_server::set_enabled(&app, on)?;
     Ok(crate::remote_server::info(&app))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn remote_pair(app: AppHandle, allow_updates: bool) -> R<serde_json::Value> {
     crate::remote_server::begin_pairing(&app, allow_updates)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn remote_revoke(app: AppHandle, device_id: String) -> R<()> {
     let st = app.state::<AppState>();
     st.remote.lock().unwrap().revoke(&device_id, chrono::Utc::now().timestamp());
@@ -810,7 +841,7 @@ pub async fn emergency_restore(app: AppHandle) {
     surfaces::stop_all(&app);
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn resource_usage(st: State<AppState>) -> serde_json::Value {
     let s = st.sampler.lock().unwrap().sample();
     serde_json::json!({
@@ -830,7 +861,7 @@ pub struct NativeSupport {
     pub options: Vec<(fristy_core::native_taskbar::NativeOption, fristy_core::native_taskbar::OptionSupport)>,
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn native_taskbar_support(st: State<AppState>) -> NativeSupport {
     NativeSupport { build: st.caps.version.build, windows: st.caps.version.marketing_name().into(), options: fristy_core::native_taskbar::support_table(st.caps.version) }
 }
@@ -904,7 +935,7 @@ pub async fn reset_windows_taskbar(app: AppHandle) -> R<Theme> {
     Ok(t)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn restart_explorer() -> R<()> {
     fristy_win::taskbar::restart_explorer().map_err(e)
 }

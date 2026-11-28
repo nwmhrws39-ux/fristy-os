@@ -5,6 +5,7 @@
 mod cli;
 mod commands;
 mod extras;
+mod logger;
 mod remote_server;
 mod runtime;
 mod state;
@@ -70,7 +71,9 @@ fn ci_surface_test(app: AppHandle) {
         let mut t = fristy_core::presets::builtin("fristy-purple").unwrap();
         t.taskbar.use_fristy_taskbar = true;
         let started = std::time::Instant::now();
+        log::info!("ci: applying theme with FRISTY taskbar");
         let r = commands::apply_inner(&app, t);
+        log::info!("ci: apply returned {:?}", r.as_ref().map(|x| x.executed));
         out.push(format!("apply: {:?} in {} ms", r.as_ref().map(|x| x.executed), started.elapsed().as_millis()));
         std::thread::sleep(std::time::Duration::from_secs(4));
         let h = unsafe { FindWindowW(PCWSTR::null(), w!("FRISTY Taskbar")) };
@@ -117,6 +120,8 @@ fn main() {
         return;
     }
 
+    logger::init(&dir);
+    log::info!("FRISTY OS {} starting, args {:?}", env!("CARGO_PKG_VERSION"), &args[1..]);
     // single instance (per user session)
     let _mutex = unsafe { CreateMutexW(None, true, &HSTRING::from("Local\\FRISTY_OS_SINGLE_INSTANCE")) };
     if unsafe { GetLastError() } == ERROR_ALREADY_EXISTS {

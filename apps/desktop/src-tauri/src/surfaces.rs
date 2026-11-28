@@ -58,6 +58,7 @@ fn targets(theme_all: bool) -> Vec<MonitorInfo> {
 }
 
 pub fn start_taskbar(app: &AppHandle, theme: &Theme) -> tauri::Result<()> {
+    log::info!("starting FRISTY taskbar on {} monitor(s)", monitors().len());
     let cfg = &theme.taskbar;
     let mons = targets(cfg.show_on_all_monitors);
     let msg = appbar_msg();
@@ -281,6 +282,7 @@ pub fn follow_overlays(app: &AppHandle) {
 
 /// Start/stop one component. Called by the apply executor via WinPlatform.
 pub fn set_component(app: &AppHandle, c: Component, on: bool) -> Result<(), String> {
+    log::info!("component {c:?} -> {on}");
     let st = app.state::<AppState>();
     if on && *st.safe_mode.lock().unwrap() {
         return Err("FRISTY is in safe mode; surfaces are disabled".into());

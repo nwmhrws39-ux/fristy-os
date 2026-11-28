@@ -42,6 +42,10 @@ jobs:
           New-Item -ItemType Directory -Force out | Out-Null
           $bmp.Save("out\ci-screenshot.png")
           if (Test-Path $f) { Get-Content $f; Copy-Item $f out\ci-surface-test.txt } else { "no result file (app did not respond)" }
+          "--- process: exited=$($app.HasExited) code=$(if ($app.HasExited) { $app.ExitCode })"
+          "--- windows:"; Get-Process | Where-Object { $_.MainWindowTitle } | ForEach-Object { "  $($_.ProcessName): $($_.MainWindowTitle)" }
+          "--- fristy.log:"; Get-Content "$env:LOCALAPPDATA\FRISTY\fristy.log" -ErrorAction SilentlyContinue
+          "--- watchdog.log:"; Get-Content "$env:LOCALAPPDATA\FRISTY\watchdog.log" -ErrorAction SilentlyContinue
           Wait-Process -Id $app.Id -Timeout 30 -ErrorAction SilentlyContinue
       - name: Self test on the CI machine (read-only)
         shell: pwsh

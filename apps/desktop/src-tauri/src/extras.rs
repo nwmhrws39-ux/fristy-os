@@ -31,7 +31,7 @@ pub async fn pick_file(kind: String) -> Option<String> {
 const SYS_SCHEMES: &str = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Control Panel\Cursors\Schemes";
 const USER_SCHEMES: &str = r"Control Panel\Cursors\Schemes";
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn cursor_schemes() -> Vec<String> {
     let mut v = fristy_win::registry::list_value_names_hklm(SYS_SCHEMES).unwrap_or_default();
     v.extend(fristy_win::registry::list_value_names_hkcu(USER_SCHEMES).unwrap_or_default());
@@ -57,7 +57,7 @@ fn write_tracked(app: &AppHandle, key: &str, name: &str, data: &RegData) -> R<()
     pf.reg_write(key, name, data).map_err(e)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn apply_cursor_scheme(app: AppHandle, name: String) -> R<()> {
     if !cursor_schemes().contains(&name) {
         return Err("unknown cursor scheme".into());
@@ -79,7 +79,7 @@ pub fn apply_cursor_scheme(app: AppHandle, name: String) -> R<()> {
     Ok(())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn cursor_size() -> Option<u32> {
     match fristy_win::registry::read_hkcu(CURSORS, "CursorBaseSize") {
         Ok(Some(RegData::Dword(v))) => Some(v),
@@ -89,14 +89,14 @@ pub fn cursor_size() -> Option<u32> {
 
 /// Windows reads CursorBaseSize when cursors are reloaded; some builds only
 /// pick it up after sign-out (documented in WINDOWS_COMPATIBILITY.md).
-#[tauri::command]
+#[tauri::command(async)]
 pub fn set_cursor_size(app: AppHandle, size: u32) -> R<()> {
     let s = (size.clamp(32, 256) / 16) * 16;
     write_tracked(&app, CURSORS, "CursorBaseSize", &RegData::Dword(s))?;
     fristy_win::system::reload_cursors().map_err(e)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn restore_cursors(app: AppHandle) -> R<()> {
     let st = app.state::<AppState>();
     let pf = crate::commands::platform(&app);
@@ -151,7 +151,7 @@ fn label(ev: &str) -> String {
     }
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn sound_events() -> Vec<SoundEvent> {
     SOUND_EVENTS
         .iter()
@@ -166,7 +166,7 @@ pub fn sound_events() -> Vec<SoundEvent> {
         .collect()
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn set_event_sound(app: AppHandle, event: String, path: String) -> R<()> {
     if !SOUND_EVENTS.contains(&event.as_str()) {
         return Err("unknown sound event".into());
@@ -187,7 +187,7 @@ fn expand(p: &str) -> String {
     s
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn play_sound(path: String) -> R<()> {
     let p = expand(&path);
     if !p.to_ascii_lowercase().ends_with(".wav") || !Path::new(&p).is_file() {
@@ -216,7 +216,7 @@ fn kind_of(p: &Path) -> Option<&'static str> {
     })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn wallpaper_library(st: State<AppState>) -> Vec<WallpaperItem> {
     let mut out = Vec::new();
     for (dir, prefix) in [(st.library.join("builtin").join("wallpapers"), "fristy://builtin/wallpapers/"), (st.library.join("wallpapers").join("user"), "fristy://wallpapers/user/")] {
@@ -231,7 +231,7 @@ pub fn wallpaper_library(st: State<AppState>) -> Vec<WallpaperItem> {
     out
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn import_wallpaper(st: State<AppState>, path: String) -> R<String> {
     let src = PathBuf::from(&path);
     let kind = kind_of(&src).ok_or("unsupported file type")?;
@@ -257,7 +257,7 @@ pub fn import_wallpaper(st: State<AppState>, path: String) -> R<String> {
 }
 
 /// URL the wallpaper/surface WebView can load (asset protocol, library-scoped).
-#[tauri::command]
+#[tauri::command(async)]
 pub fn wallpaper_url(app: AppHandle, resource: String) -> R<String> {
     let p = crate::commands::platform(&app).resolve_resource(&resource).map_err(e)?;
     let enc: String = p.replace('\\', "/").bytes().map(|b| if b.is_ascii_alphanumeric() || b"-_./~".contains(&b) { (b as char).to_string() } else { format!("%{b:02X}") }).collect();
@@ -295,7 +295,7 @@ macro_rules! docs {
 }
 docs!("PRIVACY_POLICY", "TERMS_OF_SERVICE", "EULA", "SECURITY_POLICY", "THIRD_PARTY_LICENSES", "VULNERABILITY_DISCLOSURE");
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn legal_doc(name: String, lang: String) -> R<String> {
     doc(&name, &lang).map(String::from).ok_or_else(|| "unknown document".into())
 }
