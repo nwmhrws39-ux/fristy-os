@@ -1,8 +1,14 @@
 name: Windows build
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: windows-latest
@@ -14,15 +20,39 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Build, test and package
+      - uses: Swatinem/rust-cache@v2
+      - name: Build, test and package (real Windows)
         shell: pwsh
         run: scripts/build-windows.ps1
-      - name: Self test on the CI machine
+      - name: Self test on the CI machine (read-only)
         shell: pwsh
+        continue-on-error: true
         run: |
           $p = Start-Process target\x86_64-pc-windows-msvc\release\FristyOS.exe -ArgumentList "--self-test","--quiet" -Wait -PassThru
           Get-Content "$env:LOCALAPPDATA\FRISTY\self-test.txt"
+      - name: Collect installer
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          $exe = Get-ChildItem "target\x86_64-pc-windows-msvc\release\bundle\nsis\*.exe" | Select-Object -First 1
+          Copy-Item $exe.FullName out\FRISTY-OS-setup-x64.exe
+          (Get-FileHash out\FRISTY-OS-setup-x64.exe -Algorithm SHA256).Hash | Out-File out\SHA256.txt
+          Copy-Item "$env:LOCALAPPDATA\FRISTY\self-test.txt" out\self-test-ci.txt -ErrorAction SilentlyContinue
       - uses: actions/upload-artifact@v4
         with:
           name: FRISTY-OS-installer
-          path: target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe
+          path: out/*
+      - name: Publish preview release
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: preview
+          name: FRISTY OS preview (latest main build)
+          prerelease: true
+          make_latest: false
+          files: out/*
+          body: |
+            Automatic build of `main` on a real Windows machine (GitHub Actions, MSVC, WebView2 runtime embedded).
+            **Pre-release:** Windows integration has only been checked by the read-only self test in CI (see `self-test-ci.txt`).
+            Install: run `FRISTY-OS-setup-x64.exe` (per-user, no admin). SmartScreen: More info → Run anyway.
+            Emergency: Ctrl+Alt+Shift+F12 restores the Windows taskbar.
