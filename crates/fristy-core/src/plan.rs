@@ -56,7 +56,55 @@ pub const REGISTRY_ALLOWLIST: &[AllowedValue] = &[
     AllowedValue { key: SOUND_SCHEMES, name: "", kind: AllowedKind::SafeString, description: "Active sound scheme name" },
 ];
 
+/// Cursor role values under `HKCU\Control Panel\Cursors`.
+pub const CURSOR_ROLES: &[&str] = &[
+    "Arrow", "Help", "AppStarting", "Wait", "Crosshair", "IBeam", "NWPen", "No", "SizeNS", "SizeWE", "SizeNWSE", "SizeNESW", "SizeAll", "UpArrow", "Hand", "Pin", "Person",
+];
+
+/// Windows event sounds FRISTY may change (`AppEvents\Schemes\Apps\.Default\<event>\.Current`).
+pub const SOUND_EVENTS: &[&str] = &[
+    ".Default", "SystemAsterisk", "SystemExclamation", "SystemHand", "SystemNotification", "Notification.Default", "Notification.IM", "Notification.Mail",
+    "Notification.Reminder", "Notification.SMS", "DeviceConnect", "DeviceDisconnect", "DeviceFail", "MailBeep", "WindowsUAC", "CriticalBatteryAlarm",
+    "LowBatteryAlarm", "Minimize", "Maximize", "RestoreDown", "RestoreUp", "MenuPopup", "WindowsLogon", "WindowsUnlock",
+];
+
+/// A file path FRISTY may point Windows at: a `.cur`/`.ani`/`.wav` inside the
+/// Windows media/cursor folders or inside the FRISTY library. Expanded
+/// `%SystemRoot%` forms are accepted as Windows writes them.
+pub fn is_safe_asset_path(s: &str, exts: &[&str]) -> bool {
+    if s.is_empty() {
+        return true; // empty = "no sound"/"default cursor"
+    }
+    let l = s.to_ascii_lowercase();
+    let roots = [r"%systemroot%\cursors\", r"c:\windows\cursors\", r"%systemroot%\media\", r"c:\windows\media\"];
+    let in_lib = l.contains(r"\appdata\local\fristy\library\") && l.len() > 3 && l.as_bytes()[1] == b':';
+    (roots.iter().any(|r| l.starts_with(r)) || in_lib)
+        && exts.iter().any(|e| l.ends_with(e))
+        && !l.contains("..")
+        && !s.contains('"')
+        && s.len() <= 260
+        && !s.chars().any(|c| c.is_control())
+}
+
 pub fn is_allowed_write(key: &str, name: &str, data: &RegData) -> bool {
+    if key.eq_ignore_ascii_case(CURSORS) {
+        if let RegData::String(v) = data {
+            if CURSOR_ROLES.iter().any(|r| r.eq_ignore_ascii_case(name)) {
+                return is_safe_asset_path(v, &[".cur", ".ani"]);
+            }
+        }
+        if name.eq_ignore_ascii_case("CursorBaseSize") {
+            return matches!(data, RegData::Dword(v) if (32..=256).contains(v));
+        }
+    }
+    if let Some(rest) = key.strip_prefix(r"AppEvents\Schemes\Apps\.Default\").or_else(|| key.strip_prefix(r"appevents\schemes\apps\.default\")) {
+        if let Some(ev) = rest.strip_suffix(r"\.Current").or_else(|| rest.strip_suffix(r"\.current")) {
+            return name.is_empty()
+                && SOUND_EVENTS.iter().any(|e| e.eq_ignore_ascii_case(ev))
+                && matches!(data, RegData::String(v) if is_safe_asset_path(v, &[".wav"]));
+        }
+        return false;
+    }
     REGISTRY_ALLOWLIST.iter().any(|a| {
         a.key.eq_ignore_ascii_case(key)
             && a.name.eq_ignore_ascii_case(name)
@@ -331,6 +379,16 @@ mod tests {
         assert!(!is_allowed_write(EXPLORER_ADV, "TaskbarAl", &RegData::Dword(2)));
         assert!(!is_allowed_write(CURSORS, "", &RegData::String("..\\..\\evil;cmd".into())));
         assert!(is_allowed_write(EXPLORER_ADV, "taskbaral", &RegData::Dword(0)));
+        assert!(is_allowed_write(CURSORS, "Arrow", &RegData::String(r"%SystemRoot%\cursors\aero_arrow.cur".into())));
+        assert!(!is_allowed_write(CURSORS, "Arrow", &RegData::String(r"C:\Users\x\evil.exe".into())));
+        assert!(!is_allowed_write(CURSORS, "Arrow", &RegData::String(r"C:\Windows\Cursors\..\System32\x.cur".into())));
+        assert!(is_allowed_write(CURSORS, "CursorBaseSize", &RegData::Dword(48)));
+        assert!(!is_allowed_write(CURSORS, "CursorBaseSize", &RegData::Dword(4)));
+        let ev = r"AppEvents\Schemes\Apps\.Default\Notification.Default\.Current";
+        assert!(is_allowed_write(ev, "", &RegData::String(r"C:\Users\me\AppData\Local\FRISTY\library\sounds\p\1.0.0\ding.wav".into())));
+        assert!(is_allowed_write(ev, "", &RegData::String(String::new())));
+        assert!(!is_allowed_write(ev, "", &RegData::String(r"\\server\x.wav".into())));
+        assert!(!is_allowed_write(r"AppEvents\Schemes\Apps\Explorer\Navigating\.Current", "", &RegData::String(String::new())));
     }
 
     #[test]

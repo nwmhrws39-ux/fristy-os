@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/fristy-core"]
+members = ["crates/fristy-core", "crates/fristy-win"]
 
 [workspace.package]
 version = "0.1.0"
