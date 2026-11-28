@@ -42,10 +42,28 @@ pub struct Settings {
     pub dock_apps: Vec<String>,
     /// AppsFolder ids pinned in the FRISTY Start menu
     pub start_pins: Vec<String>,
+    pub auto_theme: AutoTheme,
     pub ai_provider: AiProvider,
     /// Always false; FRISTY ships without analytics. Kept so the setting is explicit.
     pub analytics: bool,
     pub last_catalog_generated_at: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
+pub struct AutoTheme {
+    pub enabled: bool,
+    /// Follow Windows light/dark mode instead of the schedule.
+    pub follow_windows: bool,
+    pub light_theme: String,
+    pub dark_theme: String,
+    pub light_at_min: u16,
+    pub dark_at_min: u16,
+}
+impl Default for AutoTheme {
+    fn default() -> Self {
+        Self { enabled: false, follow_windows: true, light_theme: "minimal-white".into(), dark_theme: "fristy-purple".into(), light_at_min: 7 * 60, dark_at_min: 19 * 60 }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq)]
@@ -85,6 +103,7 @@ impl Default for Settings {
             pinned_apps: vec![],
             dock_apps: vec![],
             start_pins: vec![],
+            auto_theme: AutoTheme::default(),
             ai_provider: AiProvider::Offline,
             analytics: false,
             last_catalog_generated_at: 0,

@@ -29,6 +29,8 @@ pub trait Platform: Send + Sync {
     fn set_native_taskbar_visible(&self, visible: bool) -> Result<(), PlatformError>;
     /// Apply (or with mode Normal, remove) an effect on the Windows taskbar.
     fn set_native_taskbar_effect(&self, fx: crate::theme::NativeTaskbarEffect) -> Result<(), PlatformError>;
+    /// Apply a window-region shape to the Windows taskbar (FULL removes it).
+    fn set_native_taskbar_shape(&self, s: crate::native_taskbar::NativeTaskbarShape) -> Result<(), PlatformError>;
     fn set_component(&self, c: Component, running: bool) -> Result<(), PlatformError>;
     /// Resolve a `fristy://` resource to an absolute file path inside the
     /// FRISTY library. Must refuse anything outside it.
@@ -43,6 +45,7 @@ pub struct FakePlatform {
     pub wallpaper: Mutex<String>,
     pub taskbar_visible: Mutex<bool>,
     pub taskbar_effect: Mutex<crate::theme::NativeTaskbarMode>,
+    pub taskbar_shape: Mutex<Option<crate::native_taskbar::NativeTaskbarShape>>,
     pub components: Mutex<HashMap<Component, bool>>,
     pub log: Mutex<Vec<String>>,
     /// Make the N-th mutating call fail (1-based) to exercise rollback.
@@ -124,6 +127,11 @@ impl Platform for FakePlatform {
     fn set_native_taskbar_effect(&self, fx: crate::theme::NativeTaskbarEffect) -> Result<(), PlatformError> {
         self.tick(format!("taskbar effect {:?}", fx.mode))?;
         *self.taskbar_effect.lock().unwrap() = fx.mode;
+        Ok(())
+    }
+    fn set_native_taskbar_shape(&self, s: crate::native_taskbar::NativeTaskbarShape) -> Result<(), PlatformError> {
+        self.tick(format!("taskbar shape {s:?}"))?;
+        *self.taskbar_shape.lock().unwrap() = if s.is_full() { None } else { Some(s) };
         Ok(())
     }
     fn set_component(&self, c: Component, running: bool) -> Result<(), PlatformError> {

@@ -252,6 +252,33 @@ pub fn stop_live_wallpaper(app: &AppHandle) {
     }
 }
 
+fn rect_of(r: windows::Win32::Foundation::RECT) -> Rect {
+    Rect::from_ltrb(r.left, r.top, r.right, r.bottom)
+}
+
+/// Place (or re-place) the FRISTY Start button / clock overlays over the
+/// native elements found with UI Automation. Returns false if not found.
+pub fn place_overlay(app: &AppHandle, which: Component) -> tauri::Result<bool> {
+    let (label, title, found) = match which {
+        Component::StartOverlay => ("startbtn", "FRISTY Start button", fristy_win::uia::start_button_rect()),
+        _ => ("clockov", "FRISTY Clock", fristy_win::uia::clock_rect()),
+    };
+    let Some(r) = found else { return Ok(false) };
+    let w = build(app, label, title, rect_of(r), false, true)?;
+    let _ = w.show();
+    Ok(true)
+}
+
+/// Called every second while overlays run: follow taskbar moves/resizes.
+pub fn follow_overlays(app: &AppHandle) {
+    let running = app.state::<AppState>().running.lock().unwrap().clone();
+    for c in [Component::StartOverlay, Component::ClockOverlay] {
+        if running.contains(&c) {
+            let _ = place_overlay(app, c);
+        }
+    }
+}
+
 /// Start/stop one component. Called by the apply executor via WinPlatform.
 pub fn set_component(app: &AppHandle, c: Component, on: bool) -> Result<(), String> {
     let st = app.state::<AppState>();
@@ -275,12 +302,22 @@ pub fn set_component(app: &AppHandle, c: Component, on: bool) -> Result<(), Stri
             Ok(())
         }
         (Component::StartMenu, true) => Ok(()), // created on demand
+        (Component::StartOverlay, true) | (Component::ClockOverlay, true) => match place_overlay(app, c) {
+            Ok(true) => Ok(()),
+            Ok(false) => {
+                crate::commands::notify(app, "fristy", "FRISTY OS", "Overlay not placed", "FRISTY could not locate this element of the Windows taskbar on this build. The Windows original stays visible.", fristy_core::notifications::Priority::Normal, fristy_core::notifications::Source::Fristy);
+                Ok(())
+            }
+            Err(e) => Err(e),
+        },
         (other, false) => {
             let prefix = match other {
                 Component::Dock => "dock",
                 Component::Island => "island",
                 Component::Widgets => "widget-",
                 Component::StartMenu => "start",
+                Component::StartOverlay => "startbtn",
+                Component::ClockOverlay => "clockov",
                 _ => "",
             };
             for (label, w) in app.webview_windows() {

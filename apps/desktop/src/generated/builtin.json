@@ -60,6 +60,13 @@
         }
       },
       {
+        "feature": "native_taskbar_composition",
+        "support": {
+          "kind": "unofficial",
+          "note": "Applies transparency/blur/acrylic/tint to the Windows taskbar window with SetWindowCompositionAttribute (undocumented, no code injection). On Windows 11 22H2+ Explorer's XAML layer can partly cover the effect; FRISTY re-applies it when Explorer resets it, and removing it restores Windows' look"
+        }
+      },
+      {
         "feature": "fristy_taskbar",
         "support": {
           "kind": "fristy_component"
@@ -418,6 +425,7 @@
       "system_dark_mode": null,
       "taskbar_alignment": null,
       "taskbar_auto_hide": null,
+      "taskbar_effect": null,
       "transparency_effects": null,
       "wallpaper": null
     },
@@ -607,6 +615,7 @@
         "system_dark_mode": true,
         "taskbar_alignment": null,
         "taskbar_auto_hide": null,
+        "taskbar_effect": null,
         "transparency_effects": null,
         "wallpaper": "fristy://builtin/wallpapers/fristy-purple"
       },
@@ -795,6 +804,7 @@
         "system_dark_mode": true,
         "taskbar_alignment": null,
         "taskbar_auto_hide": null,
+        "taskbar_effect": null,
         "transparency_effects": null,
         "wallpaper": "fristy://builtin/wallpapers/cyberpunk"
       },
@@ -983,6 +993,7 @@
         "system_dark_mode": true,
         "taskbar_alignment": null,
         "taskbar_auto_hide": null,
+        "taskbar_effect": null,
         "transparency_effects": null,
         "wallpaper": "fristy://builtin/wallpapers/amoled-black"
       },
@@ -1171,6 +1182,7 @@
         "system_dark_mode": false,
         "taskbar_alignment": null,
         "taskbar_auto_hide": null,
+        "taskbar_effect": null,
         "transparency_effects": null,
         "wallpaper": "fristy://builtin/wallpapers/minimal-white"
       },
@@ -1359,6 +1371,7 @@
         "system_dark_mode": true,
         "taskbar_alignment": null,
         "taskbar_auto_hide": null,
+        "taskbar_effect": null,
         "transparency_effects": true,
         "wallpaper": "fristy://builtin/wallpapers/glass"
       },
@@ -1547,6 +1560,7 @@
         "system_dark_mode": true,
         "taskbar_alignment": null,
         "taskbar_auto_hide": null,
+        "taskbar_effect": null,
         "transparency_effects": null,
         "wallpaper": "fristy://builtin/wallpapers/neon-blue"
       },
@@ -1734,6 +1748,7 @@
         "system_dark_mode": true,
         "taskbar_alignment": null,
         "taskbar_auto_hide": null,
+        "taskbar_effect": null,
         "transparency_effects": null,
         "wallpaper": "fristy://builtin/wallpapers/gaming"
       },
@@ -1922,6 +1937,7 @@
         "system_dark_mode": false,
         "taskbar_alignment": null,
         "taskbar_auto_hide": null,
+        "taskbar_effect": null,
         "transparency_effects": null,
         "wallpaper": "fristy://builtin/wallpapers/retro-windows"
       },
@@ -2110,6 +2126,7 @@
         "system_dark_mode": true,
         "taskbar_alignment": null,
         "taskbar_auto_hide": true,
+        "taskbar_effect": null,
         "transparency_effects": null,
         "wallpaper": "fristy://builtin/wallpapers/mac-inspired"
       },
@@ -2298,6 +2315,7 @@
         "system_dark_mode": true,
         "taskbar_alignment": null,
         "taskbar_auto_hide": null,
+        "taskbar_effect": null,
         "transparency_effects": null,
         "wallpaper": "fristy://builtin/wallpapers/futuristic"
       },
@@ -2486,6 +2504,7 @@
         "system_dark_mode": true,
         "taskbar_alignment": null,
         "taskbar_auto_hide": null,
+        "taskbar_effect": null,
         "transparency_effects": true,
         "wallpaper": "fristy://builtin/wallpapers/transparent"
       },
@@ -2674,6 +2693,7 @@
         "system_dark_mode": true,
         "taskbar_alignment": null,
         "taskbar_auto_hide": null,
+        "taskbar_effect": null,
         "transparency_effects": null,
         "wallpaper": "fristy://builtin/wallpapers/midnight"
       },
@@ -2862,6 +2882,7 @@
         "system_dark_mode": false,
         "taskbar_alignment": "left",
         "taskbar_auto_hide": null,
+        "taskbar_effect": null,
         "transparency_effects": null,
         "wallpaper": "fristy://builtin/wallpapers/clean-professional"
       },
@@ -3047,6 +3068,7 @@
         "system_dark_mode": true,
         "taskbar_alignment": null,
         "taskbar_auto_hide": null,
+        "taskbar_effect": null,
         "transparency_effects": null,
         "wallpaper": "fristy://builtin/wallpapers/rgb-gaming"
       },
@@ -3235,6 +3257,7 @@
         "system_dark_mode": null,
         "taskbar_alignment": null,
         "taskbar_auto_hide": null,
+        "taskbar_effect": null,
         "transparency_effects": null,
         "wallpaper": "fristy://builtin/wallpapers/custom"
       },
@@ -3440,6 +3463,7 @@
           "system_dark_mode": true,
           "taskbar_alignment": null,
           "taskbar_auto_hide": null,
+          "taskbar_effect": null,
           "transparency_effects": null,
           "wallpaper": "fristy://builtin/wallpapers/gaming"
         },
@@ -3644,6 +3668,7 @@
           "system_dark_mode": true,
           "taskbar_alignment": null,
           "taskbar_auto_hide": null,
+          "taskbar_effect": null,
           "transparency_effects": null,
           "wallpaper": "fristy://builtin/wallpapers/midnight"
         },
@@ -3865,6 +3890,7 @@
           "system_dark_mode": false,
           "taskbar_alignment": null,
           "taskbar_auto_hide": null,
+          "taskbar_effect": null,
           "transparency_effects": null,
           "wallpaper": "fristy://builtin/wallpapers/minimal-white"
         },
@@ -4069,6 +4095,7 @@
           "system_dark_mode": false,
           "taskbar_alignment": "left",
           "taskbar_auto_hide": null,
+          "taskbar_effect": null,
           "transparency_effects": null,
           "wallpaper": "fristy://builtin/wallpapers/clean-professional"
         },
@@ -4273,6 +4300,7 @@
           "system_dark_mode": true,
           "taskbar_alignment": null,
           "taskbar_auto_hide": null,
+          "taskbar_effect": null,
           "transparency_effects": null,
           "wallpaper": "fristy://builtin/wallpapers/neon-blue"
         },
@@ -4477,6 +4505,7 @@
           "system_dark_mode": true,
           "taskbar_alignment": null,
           "taskbar_auto_hide": null,
+          "taskbar_effect": null,
           "transparency_effects": null,
           "wallpaper": "fristy://builtin/wallpapers/amoled-black"
         },
@@ -4681,6 +4710,7 @@
           "system_dark_mode": true,
           "taskbar_alignment": null,
           "taskbar_auto_hide": null,
+          "taskbar_effect": null,
           "transparency_effects": true,
           "wallpaper": "fristy://builtin/wallpapers/transparent"
         },

@@ -14,6 +14,7 @@ pub fn reapply_native_effect() {
     if let Some(fx) = *ACTIVE_EFFECT.lock().unwrap() {
         let _ = taskbar::set_native_effect(fx);
     }
+    taskbar::reapply_native_shape();
 }
 
 pub type ComponentHook = Arc<dyn Fn(Component, bool) -> Result<(), String> + Send + Sync>;
@@ -72,6 +73,9 @@ impl Platform for WinPlatform {
         *ACTIVE_EFFECT.lock().unwrap() = if fx.mode == fristy_core::theme::NativeTaskbarMode::Normal { None } else { Some(fx) };
         r
     }
+    fn set_native_taskbar_shape(&self, s: fristy_core::native_taskbar::NativeTaskbarShape) -> Result<(), PlatformError> {
+        taskbar::set_native_shape(s)
+    }
     fn set_component(&self, c: Component, running: bool) -> Result<(), PlatformError> {
         (self.components)(c, running).map_err(PlatformError::Api)
     }
@@ -110,6 +114,7 @@ pub fn emergency_show_desktop() {
     let _ = taskbar::set_native_visible(true);
     *ACTIVE_EFFECT.lock().unwrap() = None;
     let _ = taskbar::set_native_effect(fristy_core::apply::normal_effect());
+    taskbar::clear_native_shape();
     taskbar::restart_explorer_if_missing();
     taskbar::broadcast_setting_change("TraySettings");
 }

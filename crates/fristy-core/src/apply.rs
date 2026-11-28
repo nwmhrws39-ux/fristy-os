@@ -30,6 +30,7 @@ enum Undo {
     Wallpaper(String),
     TaskbarVisible(bool),
     TaskbarEffectOff,
+    TaskbarShapeOff,
     Component(Component, bool),
 }
 
@@ -104,6 +105,10 @@ pub fn apply(p: &dyn Platform, store: &Store, theme: &Theme, plan: &ApplyPlan, p
                     p.set_native_taskbar_effect(*effect)?;
                     journal.push(Undo::TaskbarEffectOff);
                 }
+                Op::SetNativeTaskbarShape { shape } => {
+                    p.set_native_taskbar_shape(*shape)?;
+                    journal.push(Undo::TaskbarShapeOff);
+                }
                 Op::HideNativeTaskbar => {
                     p.set_native_taskbar_visible(false)?;
                     journal.push(Undo::TaskbarVisible(true));
@@ -132,6 +137,7 @@ fn rollback(p: &dyn Platform, journal: Vec<Undo>) -> Vec<String> {
             Undo::Wallpaper(w) => p.set_wallpaper(None, &w),
             Undo::TaskbarVisible(v) => p.set_native_taskbar_visible(v),
             Undo::TaskbarEffectOff => p.set_native_taskbar_effect(normal_effect()),
+            Undo::TaskbarShapeOff => p.set_native_taskbar_shape(crate::native_taskbar::NativeTaskbarShape::FULL),
             Undo::Component(c, v) => p.set_component(c, v),
         };
         if let Err(e) = r {
@@ -165,7 +171,10 @@ pub fn restore_windows_defaults(p: &dyn Platform, store: &Store) -> Result<Resto
     if let Err(e) = p.set_native_taskbar_effect(normal_effect()) {
         rep.errors.push(format!("taskbar effect: {e}"));
     }
-    for c in [Component::Taskbar, Component::StartMenu, Component::Dock, Component::Island, Component::Widgets, Component::LiveWallpaper] {
+    if let Err(e) = p.set_native_taskbar_shape(crate::native_taskbar::NativeTaskbarShape::FULL) {
+        rep.errors.push(format!("taskbar shape: {e}"));
+    }
+    for c in [Component::Taskbar, Component::StartMenu, Component::Dock, Component::Island, Component::Widgets, Component::LiveWallpaper, Component::StartOverlay, Component::ClockOverlay] {
         let _ = p.set_component(c, false);
     }
     for o in store.originals()? {
@@ -252,6 +261,7 @@ mod tests {
         assert_eq!(*p.reg.lock().unwrap(), before, "registry identical to pre-FRISTY state");
         assert!(*p.taskbar_visible.lock().unwrap());
         assert_eq!(*p.taskbar_effect.lock().unwrap(), crate::theme::NativeTaskbarMode::Normal);
+        assert_eq!(*p.taskbar_shape.lock().unwrap(), None);
         assert!(p.components.lock().unwrap().values().all(|v| !v));
     }
 

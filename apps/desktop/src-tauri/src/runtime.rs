@@ -113,7 +113,43 @@ fn policy(app: AppHandle) {
             }
             // Explorer resets composition on Start/hover/theme events
             fristy_win::platform::reapply_native_effect();
+            {
+                let a = app.clone();
+                let _ = app.run_on_main_thread(move || crate::surfaces::follow_overlays(&a));
+            }
+            auto_theme(&app);
             std::thread::sleep(Duration::from_millis(1000));
+        }
+    });
+}
+
+/// Automatic light/dark theme switching (by schedule or following Windows).
+fn auto_theme(app: &AppHandle) {
+    let st = app.state::<AppState>();
+    let at = st.settings.lock().unwrap().auto_theme.clone();
+    if !at.enabled {
+        return;
+    }
+    let dark = if at.follow_windows {
+        match fristy_win::registry::read_hkcu(fristy_core::plan::PERSONALIZE, "AppsUseLightTheme") {
+            Ok(Some(fristy_core::plan::RegData::Dword(v))) => v == 0,
+            _ => return,
+        }
+    } else {
+        let now = chrono::Local::now();
+        let m = (chrono::Timelike::hour(&now) * 60 + chrono::Timelike::minute(&now)) as u16;
+        let (l, d) = (at.light_at_min, at.dark_at_min);
+        if l <= d { !(l..d).contains(&m) } else { (d..l).contains(&m) }
+    };
+    let want = if dark { &at.dark_theme } else { &at.light_theme };
+    if st.theme.lock().unwrap().id == *want {
+        return;
+    }
+    let Some(t) = fristy_core::presets::builtin(want).or_else(|| st.store.lock().unwrap().user_themes().ok()?.into_iter().find(|t| &t.id == want)) else { return };
+    let a = app.clone();
+    let _ = app.run_on_main_thread(move || {
+        if let Err(e) = crate::commands::apply_inner(&a, t) {
+            log::warn!("auto theme: {e}");
         }
     });
 }

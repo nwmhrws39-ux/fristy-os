@@ -23,3 +23,4 @@ pub mod wallpaper;
 pub mod remote;
 pub mod catalog;
 pub mod layout;
+pub mod native_taskbar;

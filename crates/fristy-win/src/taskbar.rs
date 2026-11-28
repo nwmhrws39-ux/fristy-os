@@ -217,3 +217,112 @@ pub fn set_native_effect(fx: NativeTaskbarEffect) -> Result<(), PlatformError> {
     }
     Ok(())
 }
+
+// ---- Windows taskbar shape (rounded / floating / narrow) via window region ---
+//
+// SetWindowRgn clips which part of the Explorer taskbar window is visible.
+// It is applied from FRISTY's process (no injection) and fully removed by
+// setting a NULL region. Explorer can reset the region when it resizes the
+// taskbar (DPI change, monitor change), so the app re-applies it.
+
+use fristy_core::native_taskbar::NativeTaskbarShape;
+use windows::Win32::Graphics::Gdi::{CreateRoundRectRgn, DeleteObject, GetWindowRgnBox, SetWindowRgn, HRGN};
+
+static ACTIVE_SHAPE: std::sync::Mutex<Option<NativeTaskbarShape>> = std::sync::Mutex::new(None);
+
+fn region_for(h: HWND, s: NativeTaskbarShape) -> Option<(i32, i32, i32, i32, i32)> {
+    let mut r = RECT::default();
+    unsafe { GetWindowRect(h, &mut r).ok()? };
+    let (w, ht) = (r.right - r.left, r.bottom - r.top);
+    let dpi = unsafe { windows::Win32::UI::HiDpi::GetDpiForWindow(h) }.max(96) as i32;
+    let sc = |v: u8| (v as i32 * dpi + 48) / 96;
+    let m = sc(s.margin);
+    let vis_w = ((w as i64 * s.width_percent.clamp(30, 100) as i64) / 100) as i32 - 2 * m;
+    let x = (w - vis_w) / 2;
+    let y = m.min(ht / 3);
+    let rh = ht - y - m.min(ht / 3);
+    Some((x, y, x + vis_w, y + rh, (sc(s.corner_radius) * 2).min(rh)))
+}
+
+pub fn set_native_shape(s: NativeTaskbarShape) -> Result<(), PlatformError> {
+    let wins = tray_windows();
+    if wins.is_empty() {
+        return Err(PlatformError::Api("Explorer taskbar not found".into()));
+    }
+    for h in &wins {
+        unsafe {
+            if s.is_full() {
+                SetWindowRgn(*h, None, true);
+            } else if let Some((l, t, r, b, d)) = region_for(*h, s) {
+                let rgn = CreateRoundRectRgn(l, t, r + 1, b + 1, d.max(1), d.max(1));
+                // the system owns the region after a successful call
+                if SetWindowRgn(*h, Some(rgn), true) == 0 {
+                    let _ = DeleteObject(rgn.into());
+                }
+            }
+        }
+    }
+    *ACTIVE_SHAPE.lock().unwrap() = if s.is_full() { None } else { Some(s) };
+    Ok(())
+}
+
+/// Re-apply the shape only if Explorer replaced/removed the region.
+pub fn reapply_native_shape() {
+    let Some(s) = *ACTIVE_SHAPE.lock().unwrap() else { return };
+    for h in tray_windows() {
+        let mut cur = RECT::default();
+        let kind = unsafe { GetWindowRgnBox(h, &mut cur) };
+        let want = region_for(h, s);
+        let ok = kind.0 != 0 && want.map(|(l, t, r, b, _)| cur.left == l && cur.top == t && cur.right == r + 1 && cur.bottom == b + 1).unwrap_or(true);
+        if !ok {
+            let _ = set_native_shape(s);
+            return;
+        }
+    }
+}
+
+pub fn clear_native_shape() {
+    *ACTIVE_SHAPE.lock().unwrap() = None;
+    for h in tray_windows() {
+        unsafe { SetWindowRgn(h, HRGN::default().into(), true) };
+    }
+}
+
+/// Primary taskbar window rect (physical px) for overlays and previews.
+pub fn primary_rect() -> Option<RECT> {
+    let h = *tray_windows().first()?;
+    let mut r = RECT::default();
+    unsafe { GetWindowRect(h, &mut r).ok()? };
+    Some(r)
+}
+
+/// Press the Windows key (opens the Windows Start menu) — used by the
+/// FRISTY Start button overlay when the FRISTY Start menu is disabled.
+pub fn press_win_key() {
+    use windows::Win32::UI::Input::KeyboardAndMouse::*;
+    let k = |up: bool| INPUT { r#type: INPUT_KEYBOARD, Anonymous: INPUT_0 { ki: KEYBDINPUT { wVk: VK_LWIN, dwFlags: if up { KEYEVENTF_KEYUP } else { KEYBD_EVENT_FLAGS(0) }, ..Default::default() } } };
+    unsafe { SendInput(&[k(false), k(true)], std::mem::size_of::<INPUT>() as i32) };
+}
+
+/// Restart the Explorer shell (only on an explicit user click — e.g. for
+/// the 21H2 taskbar size setting). Explorer is always started again.
+pub fn restart_explorer() -> Result<(), PlatformError> {
+    use windows::Win32::System::Threading::{OpenProcess, TerminateProcess, WaitForSingleObject, PROCESS_TERMINATE, PROCESS_SYNCHRONIZE};
+    unsafe {
+        let shell = GetShellWindow();
+        let mut pid = 0u32;
+        if !shell.is_invalid() {
+            GetWindowThreadProcessId(shell, Some(&mut pid));
+        }
+        if pid != 0 {
+            if let Ok(hp) = OpenProcess(PROCESS_TERMINATE | PROCESS_SYNCHRONIZE, false, pid) {
+                let _ = TerminateProcess(hp, 1);
+                WaitForSingleObject(hp, 5000);
+                let _ = windows::Win32::Foundation::CloseHandle(hp);
+            }
+        }
+    }
+    std::thread::sleep(std::time::Duration::from_millis(800));
+    restart_explorer_if_missing();
+    Ok(())
+}

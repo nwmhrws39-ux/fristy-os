@@ -83,6 +83,10 @@ pub fn preview_theme(st: State<AppState>, theme: serde_json::Value) -> R<Validat
     Ok(Validated { lint: t.lint(), theme: t, issues, plan: p })
 }
 
+pub fn apply_inner(app: &AppHandle, t: Theme) -> R<ApplyReport> {
+    do_apply(app, t)
+}
+
 fn do_apply(app: &AppHandle, t: Theme) -> R<ApplyReport> {
     let st = app.state::<AppState>();
     if *st.safe_mode.lock().unwrap() {
@@ -153,6 +157,7 @@ fn reapply_without_history(app: &AppHandle, t: Theme) -> R<()> {
             plan::Op::StopComponent { component } => fristy_core::platform::Platform::set_component(&pf, *component, false),
             plan::Op::HideNativeTaskbar => fristy_core::platform::Platform::set_native_taskbar_visible(&pf, false),
             plan::Op::SetNativeTaskbarEffect { effect } => fristy_core::platform::Platform::set_native_taskbar_effect(&pf, *effect),
+            plan::Op::SetNativeTaskbarShape { shape } => fristy_core::platform::Platform::set_native_taskbar_shape(&pf, *shape),
             plan::Op::ShowNativeTaskbar => fristy_core::platform::Platform::set_native_taskbar_visible(&pf, true),
             plan::Op::ReloadCursors => fristy_core::platform::Platform::reload_cursors(&pf),
             plan::Op::SetWallpaper { resource } => fristy_core::platform::Platform::resolve_resource(&pf, resource).and_then(|p| fristy_core::platform::Platform::set_wallpaper(&pf, None, &p)),
@@ -808,4 +813,104 @@ pub fn resource_usage(st: State<AppState>) -> serde_json::Value {
         "surfaces": st.running.lock().unwrap().iter().collect::<Vec<_>>(),
         "budget": *st.budget.lock().unwrap(),
     })
+}
+
+// ---- Windows taskbar (native) ---------------------------------------------------
+
+#[derive(Serialize)]
+pub struct NativeSupport {
+    pub build: u32,
+    pub windows: String,
+    pub options: Vec<(fristy_core::native_taskbar::NativeOption, fristy_core::native_taskbar::OptionSupport)>,
+}
+
+#[tauri::command]
+pub fn native_taskbar_support(st: State<AppState>) -> NativeSupport {
+    NativeSupport { build: st.caps.version.build, windows: st.caps.version.marketing_name().into(), options: fristy_core::native_taskbar::support_table(st.caps.version) }
+}
+
+/// Live preview on the real Windows taskbar (not saved, no history). Ends
+/// with `native_taskbar_preview_end`, which restores the applied look.
+#[tauri::command]
+pub fn native_taskbar_preview(app: AppHandle, taskbar: fristy_core::theme::TaskbarConfig) -> R<fristy_core::native_taskbar::NativeTaskbarPlan> {
+    let st = app.state::<AppState>();
+    if !st.settings.lock().unwrap().plan.allow_native_taskbar_effect {
+        return Err("Turn on 'Customize the Windows taskbar' first".into());
+    }
+    if *st.safe_mode.lock().unwrap() {
+        return Err("Safe mode is active".into());
+    }
+    let mut t = Theme::default();
+    t.taskbar = taskbar;
+    t.sanitize();
+    let np = fristy_core::native_taskbar::derive(&t.taskbar, st.caps.version);
+    let pf = platform(&app);
+    fristy_core::platform::Platform::set_native_taskbar_effect(&pf, np.effect).map_err(e)?;
+    fristy_core::platform::Platform::set_native_taskbar_shape(&pf, np.shape).map_err(e)?;
+    Ok(np)
+}
+
+#[tauri::command]
+pub fn native_taskbar_preview_end(app: AppHandle) -> R<()> {
+    let st = app.state::<AppState>();
+    let t = st.theme.lock().unwrap().clone();
+    let p = plan::plan(&t, &st.caps, &st.settings.lock().unwrap().plan);
+    let pf = platform(&app);
+    for op in p.ops {
+        match op {
+            plan::Op::SetNativeTaskbarEffect { effect } => fristy_core::platform::Platform::set_native_taskbar_effect(&pf, effect).map_err(e)?,
+            plan::Op::SetNativeTaskbarShape { shape } => fristy_core::platform::Platform::set_native_taskbar_shape(&pf, shape).map_err(e)?,
+            _ => {}
+        }
+    }
+    Ok(())
+}
+
+/// Reset only the Windows taskbar: remove effect/shape/overlays and restore
+/// its original alignment, auto-hide and size values.
+#[tauri::command]
+pub fn reset_windows_taskbar(app: AppHandle) -> R<Theme> {
+    let st = app.state::<AppState>();
+    let pf = platform(&app);
+    fristy_core::platform::Platform::set_native_taskbar_effect(&pf, apply::normal_effect()).map_err(e)?;
+    fristy_core::platform::Platform::set_native_taskbar_shape(&pf, fristy_core::native_taskbar::NativeTaskbarShape::FULL).map_err(e)?;
+    let _ = surfaces::set_component(&app, Component::StartOverlay, false);
+    let _ = surfaces::set_component(&app, Component::ClockOverlay, false);
+    {
+        let store = st.store.lock().unwrap();
+        for n in ["TaskbarAl", "TaskbarSi"] {
+            let _ = apply::restore_one(&pf, &store, plan::EXPLORER_ADV, n);
+        }
+        if let Ok(Some(v)) = store.original_misc("native_auto_hide") {
+            let _ = fristy_win::taskbar::set_native_auto_hide(v == "true");
+        }
+    }
+    fristy_win::taskbar::broadcast_setting_change("TraySettings");
+    // keep the rest of the theme; reset its taskbar section
+    let mut t = st.theme.lock().unwrap().clone();
+    t.taskbar = fristy_core::theme::TaskbarConfig::default();
+    t.native.taskbar_alignment = None;
+    t.native.taskbar_auto_hide = None;
+    t.native.taskbar_effect = None;
+    st.store.lock().unwrap().push_history(&t).map_err(e)?;
+    *st.theme.lock().unwrap() = t.clone();
+    let _ = app.emit("theme-changed", &t);
+    Ok(t)
+}
+
+#[tauri::command]
+pub fn restart_explorer() -> R<()> {
+    fristy_win::taskbar::restart_explorer().map_err(e)
+}
+
+/// Start button overlay click: FRISTY Start menu if enabled, else Windows Start.
+#[tauri::command]
+pub fn overlay_start_click(app: AppHandle) -> R<()> {
+    let t = app.state::<AppState>().theme.lock().unwrap().clone();
+    if t.start_menu.enabled {
+        surfaces::toggle_start(&app, &t).map_err(e)
+    } else {
+        fristy_win::taskbar::press_win_key();
+        Ok(())
+    }
 }

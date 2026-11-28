@@ -52,6 +52,7 @@ pub const REGISTRY_ALLOWLIST: &[AllowedValue] = &[
     AllowedValue { key: DWM, name: "ColorizationColor", kind: AllowedKind::DwordAny, description: "Colorization colour (ARGB)" },
     AllowedValue { key: EXPLORER_ACCENT, name: "AccentColorMenu", kind: AllowedKind::DwordAny, description: "Start/taskbar accent colour (ABGR)" },
     AllowedValue { key: EXPLORER_ADV, name: "TaskbarAl", kind: AllowedKind::DwordRange(0, 1), description: "Taskbar alignment (0 left, 1 centre)" },
+    AllowedValue { key: EXPLORER_ADV, name: "TaskbarSi", kind: AllowedKind::DwordRange(0, 2), description: "Taskbar size on Windows 11 21H2 (0 small, 1 medium, 2 large)" },
     AllowedValue { key: CURSORS, name: "", kind: AllowedKind::SafeString, description: "Active cursor scheme name" },
     AllowedValue { key: SOUND_SCHEMES, name: "", kind: AllowedKind::SafeString, description: "Active sound scheme name" },
 ];
@@ -131,6 +132,10 @@ pub enum Component {
     Island,
     Widgets,
     LiveWallpaper,
+    /// FRISTY Start button placed over the Windows Start button.
+    StartOverlay,
+    /// FRISTY clock placed over the Windows clock.
+    ClockOverlay,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -152,6 +157,8 @@ pub enum Op {
     StopComponent { component: Component },
     /// Composition effect on the Windows taskbar (opt-in, reversible).
     SetNativeTaskbarEffect { effect: crate::theme::NativeTaskbarEffect },
+    /// Window-region shape (rounded/floating/narrow) on the Windows taskbar.
+    SetNativeTaskbarShape { shape: crate::native_taskbar::NativeTaskbarShape },
     /// Hide the native taskbar while the FRISTY taskbar runs (opt-in, reversible).
     HideNativeTaskbar,
     ShowNativeTaskbar,
@@ -162,7 +169,7 @@ impl Op {
     pub fn touches_windows(&self) -> bool {
         matches!(
             self,
-            Op::SetRegistry { .. } | Op::SetNativeAutoHide { .. } | Op::SetWallpaper { .. } | Op::HideNativeTaskbar | Op::ReloadCursors | Op::SetNativeTaskbarEffect { .. }
+            Op::SetRegistry { .. } | Op::SetNativeAutoHide { .. } | Op::SetWallpaper { .. } | Op::HideNativeTaskbar | Op::ReloadCursors | Op::SetNativeTaskbarEffect { .. } | Op::SetNativeTaskbarShape { .. }
         )
     }
 }
@@ -294,13 +301,6 @@ pub fn plan(theme: &Theme, caps: &Capabilities, opts: &PlanOptions) -> ApplyPlan
             reg(&mut p, SOUND_SCHEMES, "", RegData::String(s.clone()));
         }
     }
-    if let Some(fx) = n.taskbar_effect {
-        if fx.mode != crate::theme::NativeTaskbarMode::Normal && !opts.allow_native_taskbar_effect {
-            p.skipped.push(Skipped { setting: "native.taskbar_effect".into(), reason: "Turn on 'Change the Windows taskbar look' in Taskbar settings to allow this experimental effect".into() });
-        } else if gate(&mut p, Feature::NativeTaskbarComposition, "native.taskbar_effect") {
-            p.ops.push(Op::SetNativeTaskbarEffect { effect: fx });
-        }
-    }
     if color_changed {
         p.ops.push(Op::BroadcastColorChange);
     }
@@ -315,19 +315,34 @@ pub fn plan(theme: &Theme, caps: &Capabilities, opts: &PlanOptions) -> ApplyPlan
         } else if tb.edge == Edge::Bottom {
             p.notes.push("The FRISTY taskbar reserves its own screen edge; the Windows taskbar stays visible. Enable 'Hide Windows taskbar' to show only the FRISTY taskbar.".into());
         }
+        // the Windows taskbar keeps its own look while FRISTY's is in use
+        native_reset(&mut p);
     } else {
         p.ops.push(Op::StopComponent { component: Component::Taskbar });
         p.ops.push(Op::ShowNativeTaskbar);
-        // Visual-only settings cannot be applied to the native taskbar.
-        let d = crate::theme::TaskbarConfig::default();
-        if tb.edge != Edge::Bottom {
-            p.skipped.push(Skipped { setting: "taskbar.edge".into(), reason: reason_of(caps, Feature::NativeTaskbarTopOrSide) });
-        }
-        if tb.surface != d.surface {
-            p.skipped.push(Skipped { setting: "taskbar.surface".into(), reason: reason_of(caps, Feature::NativeTaskbarCustomColor) });
-        }
-        if tb.height != d.height || tb.icon_size != d.icon_size {
-            p.skipped.push(Skipped { setting: "taskbar.height/icon_size".into(), reason: reason_of(caps, Feature::NativeTaskbarSize) });
+        // Customize the real Windows taskbar wherever technically possible.
+        let np = crate::native_taskbar::derive(tb, caps.version);
+        let customised = np.effect.mode != crate::theme::NativeTaskbarMode::Normal && *tb != crate::theme::TaskbarConfig::default() || !np.shape.is_full() || np.start_overlay || np.clock_overlay;
+        let fx = n.taskbar_effect.unwrap_or(np.effect);
+        if !caps.usable(Feature::NativeTaskbarComposition) {
+            p.skipped.push(Skipped { setting: "taskbar (Windows)".into(), reason: reason_of(caps, Feature::NativeTaskbarComposition) });
+        } else if (customised || n.taskbar_effect.is_some()) && !opts.allow_native_taskbar_effect {
+            p.skipped.push(Skipped { setting: "taskbar (Windows)".into(), reason: "Turn on 'Customize the Windows taskbar' on the Taskbar page to apply these looks to the real Windows taskbar".into() });
+            native_reset(&mut p);
+        } else if customised || n.taskbar_effect.is_some() {
+            p.ops.push(Op::SetNativeTaskbarEffect { effect: fx });
+            p.ops.push(Op::SetNativeTaskbarShape { shape: np.shape });
+            p.ops.push(if np.start_overlay { Op::StartComponent { component: Component::StartOverlay } } else { Op::StopComponent { component: Component::StartOverlay } });
+            p.ops.push(if np.clock_overlay { Op::StartComponent { component: Component::ClockOverlay } } else { Op::StopComponent { component: Component::ClockOverlay } });
+            if let Some(si) = np.legacy_size {
+                reg(&mut p, EXPLORER_ADV, "TaskbarSi", RegData::Dword(si));
+                p.notes.push("Taskbar size on Windows 11 21H2 takes effect after you restart Explorer (Taskbar page → Restart Explorer) or sign out.".into());
+            }
+            for (o, why) in np.needs_fristy_taskbar {
+                p.skipped.push(Skipped { setting: format!("taskbar.{}", serde_json::to_value(o).ok().and_then(|v| v.as_str().map(String::from)).unwrap_or_default()), reason: format!("{why}. Switch to the FRISTY taskbar to get this.") });
+            }
+        } else {
+            native_reset(&mut p);
         }
     }
     for (on, c, f) in [
@@ -353,6 +368,14 @@ pub fn plan(theme: &Theme, caps: &Capabilities, opts: &PlanOptions) -> ApplyPlan
         p.ops.push(Op::StopComponent { component: Component::LiveWallpaper });
     }
     p
+}
+
+/// Return the Windows taskbar to its own look (effect, shape, overlays).
+fn native_reset(p: &mut ApplyPlan) {
+    p.ops.push(Op::SetNativeTaskbarEffect { effect: crate::apply::normal_effect() });
+    p.ops.push(Op::SetNativeTaskbarShape { shape: crate::native_taskbar::NativeTaskbarShape::FULL });
+    p.ops.push(Op::StopComponent { component: Component::StartOverlay });
+    p.ops.push(Op::StopComponent { component: Component::ClockOverlay });
 }
 
 fn reason_of(caps: &Capabilities, f: Feature) -> String {
@@ -439,22 +462,42 @@ mod tests {
         let mut t = Theme::default();
         t.taskbar.edge = Edge::Top;
         t.taskbar.surface.glow = 10;
-        let p = plan(&t, &caps(), &PlanOptions::default());
-        assert!(p.skipped.iter().any(|s| s.setting == "taskbar.edge"));
-        assert!(p.skipped.iter().any(|s| s.setting == "taskbar.surface"));
+        let p = plan(&t, &caps(), &PlanOptions { allow_native_taskbar_effect: true, ..Default::default() });
+        assert!(p.skipped.iter().any(|s| s.setting == "taskbar.position"));
         assert!(p.ops.contains(&Op::ShowNativeTaskbar));
     }
 
     #[test]
-    fn native_taskbar_effect_requires_consent() {
-        use crate::theme::{NativeTaskbarEffect, NativeTaskbarMode};
+    fn windows_taskbar_customisation_requires_consent_and_maps_options() {
+        use crate::theme::{Material, NativeTaskbarMode, TaskbarStyle};
         let mut t = Theme::default();
-        t.native.taskbar_effect = Some(NativeTaskbarEffect { mode: NativeTaskbarMode::Acrylic, color: crate::color::Color::rgba(20, 0, 40, 80) });
+        t.taskbar.surface.material = Material::Acrylic;
+        t.taskbar.style = TaskbarStyle::Floating;
+        t.taskbar.surface.corner_radius = 12;
+        t.taskbar.icon_spacing = 20;
         let p = plan(&t, &caps(), &PlanOptions::default());
-        assert!(!p.ops.iter().any(|o| matches!(o, Op::SetNativeTaskbarEffect { .. })));
-        assert!(p.skipped.iter().any(|s| s.setting == "native.taskbar_effect"));
+        assert!(p.ops.contains(&Op::SetNativeTaskbarEffect { effect: crate::apply::normal_effect() }), "without consent the Windows taskbar keeps its look");
+        assert!(p.skipped.iter().any(|s| s.setting == "taskbar (Windows)"));
         let p = plan(&t, &caps(), &PlanOptions { allow_native_taskbar_effect: true, ..Default::default() });
-        assert!(p.ops.iter().any(|o| matches!(o, Op::SetNativeTaskbarEffect { .. })));
+        assert!(p.ops.iter().any(|o| matches!(o, Op::SetNativeTaskbarEffect { effect } if effect.mode == NativeTaskbarMode::Acrylic)));
+        assert!(p.ops.iter().any(|o| matches!(o, Op::SetNativeTaskbarShape { shape } if shape.corner_radius == 12 && shape.margin > 0)));
+        assert!(p.skipped.iter().any(|s| s.setting == "taskbar.icon_spacing"));
+        // switching to the FRISTY taskbar resets the Windows taskbar's look
+        t.taskbar.use_fristy_taskbar = true;
+        let p = plan(&t, &caps(), &PlanOptions { allow_native_taskbar_effect: true, ..Default::default() });
+        assert!(p.ops.contains(&Op::SetNativeTaskbarShape { shape: crate::native_taskbar::NativeTaskbarShape::FULL }));
+    }
+
+    #[test]
+    fn legacy_size_only_on_21h2() {
+        let mut t = Theme::default();
+        t.taskbar.height = 36;
+        t.taskbar.surface.material = crate::theme::Material::Blur;
+        let o = PlanOptions { allow_native_taskbar_effect: true, ..Default::default() };
+        let p = plan(&t, &detect(WindowsVersion::new(22000), true), &o);
+        assert!(p.ops.iter().any(|x| matches!(x, Op::SetRegistry { name, .. } if name == "TaskbarSi")));
+        let p = plan(&t, &caps(), &o);
+        assert!(!p.ops.iter().any(|x| matches!(x, Op::SetRegistry { name, .. } if name == "TaskbarSi")));
     }
 
     #[test]
