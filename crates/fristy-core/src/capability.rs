@@ -23,7 +23,8 @@ impl WindowsVersion {
     }
     pub fn marketing_name(&self) -> &'static str {
         match self.build {
-            b if b >= 26100 => "Windows 11 24H2 or later",
+            b if b >= 26200 => "Windows 11 25H2 or later",
+            b if b >= 26100 => "Windows 11 24H2",
             b if b >= 22631 => "Windows 11 23H2",
             b if b >= 22621 => "Windows 11 22H2",
             b if b >= 22000 => "Windows 11 21H2",

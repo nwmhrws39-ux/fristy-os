@@ -24,6 +24,8 @@ Machine: GitHub-hosted runner `windows-2025` — **Windows Server 2025, build 26
 | NSIS installer with embedded offline WebView2 runtime | ✅ built (≈300 MB) |
 | `FristyOS.exe --self-test` | ✅ 0 failures — Windows detected (26100), Explorer taskbar found & visible, HKCU read, allowlist refusal, monitors, windows, CPU/RAM/GPU metrics, Start button and clock located via UI Automation, wallpaper API, 170 Start apps |
 
+**Run 46192896948 (end-to-end, changes then restores the real registry on the disposable VM):** applied a theme with a custom Windows-taskbar colour + acrylic + rounded corners → 20 operations executed, 8 original values captured; verified `ColorPrevalence=1`, `SystemUsesLightTheme=0`, `AccentPalette` contains the chosen colour, Windows taskbar still visible; *Restore Windows defaults* returned all six checked values to exactly their previous state. ✅
+
 Caveats: a server SKU in a CI session is not a Windows 11 desktop — visual results (taskbar effects, overlays, AppBars, hotkey, crash recovery) still need the manual plan on a real PC. The clock element found by UI Automation was 32 px wide, which may be a tray icon rather than the clock on client builds (BUGS #13).
 
 ## Not yet tested on a Windows 11 desktop (must be run on a Windows 11 PC)
