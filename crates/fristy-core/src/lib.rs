@@ -20,3 +20,5 @@ pub mod package;
 pub mod profiles;
 pub mod recovery;
 pub mod wallpaper;
+pub mod remote;
+pub mod catalog;

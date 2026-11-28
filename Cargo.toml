@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/fristy-core", "crates/fristy-win"]
+members = ["crates/fristy-core", "crates/fristy-win", "crates/fristy-watchdog", "apps/desktop/src-tauri"]
 
 [workspace.package]
 version = "0.1.0"

@@ -1,0 +1,25 @@
+[package]
+name = "fristy-os"
+version.workspace = true
+edition.workspace = true
+description = "FRISTY OS — desktop customization suite for Windows 11"
+
+[[bin]]
+name = "FristyOS"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+fristy-core = { path = "../../../crates/fristy-core" }
+fristy-win = { path = "../../../crates/fristy-win" }
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+serde.workspace = true
+serde_json.workspace = true
+log.workspace = true
+chrono.workspace = true
+
+[target.'cfg(windows)'.dependencies.windows]
+version = "0.61"
+features = ["Win32_Foundation", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging", "Win32_Security", "Win32_UI_Shell"]
