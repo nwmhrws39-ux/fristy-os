@@ -88,11 +88,15 @@ pub fn option_support(o: NativeOption, v: WindowsVersion) -> OptionSupport {
     };
     let fristy = |r: &str| Alternative { alternative: "FRISTY taskbar".into(), reason: r.into() };
     match o {
-        Transparency => comp("Full transparency"),
+        Transparency => if xaml {
+            Partial { mechanism: "Windows transparency effects + window composition".into(), caveat: "On Windows 11 22H2 and later the taskbar stays mostly opaque: Explorer draws its own background over the effect, and removing it would require injecting code into Explorer. For a fully transparent taskbar use the FRISTY taskbar (it can hide the Windows one).".into() }
+        } else {
+            Native { mechanism: "Window composition".into() }
+        },
         Opacity => comp("Opacity"),
         Blur => comp("Background blur"),
         Acrylic => comp("Acrylic/glass"),
-        Color => comp("Tint colour"),
+        Color => Native { mechanism: "Windows accent colour on Start and taskbar (official; switches Windows to dark mode, which Windows requires for a coloured taskbar)".into() },
         Gradient => fristy("Windows can tint its taskbar with one colour only; gradients use the first colour natively"),
         RoundedCorners => Partial { mechanism: "Window region".into(), caveat: "Corners are clipped, not anti-aliased; jump lists and previews are unaffected".into() },
         Floating => Partial { mechanism: "Window region (inset from the screen edges)".into(), caveat: "Maximised windows still stop at the full taskbar height".into() },

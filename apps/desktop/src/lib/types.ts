@@ -53,7 +53,7 @@ export interface Theme {
 
 export interface Issue { path: string; message: string }
 export type Op =
-  | { op: "set_registry"; key: string; name: string; data: { type: "dword" | "string"; value: number | string } }
+  | { op: "set_registry"; key: string; name: string; data: { type: "dword" | "string" | "binary"; value: number | string | number[] } }
   | { op: "set_native_auto_hide"; enabled: boolean }
   | { op: "set_wallpaper"; resource: string }
   | { op: "reload_cursors" } | { op: "broadcast_color_change" } | { op: "broadcast_tray_settings" }

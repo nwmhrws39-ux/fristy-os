@@ -15,6 +15,7 @@ use serde::{Deserialize, Serialize};
 pub enum RegData {
     Dword(u32),
     String(String),
+    Binary(Vec<u8>),
 }
 
 /// A per-user registry value FRISTY is permitted to write.
@@ -33,6 +34,8 @@ pub enum AllowedKind {
     DwordRange(u32, u32),
     /// String limited to a scheme name or a path inside the FRISTY library.
     SafeString,
+    /// Binary value of exactly this many bytes.
+    Bytes(usize),
 }
 
 pub const PERSONALIZE: &str = r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
@@ -51,6 +54,8 @@ pub const REGISTRY_ALLOWLIST: &[AllowedValue] = &[
     AllowedValue { key: DWM, name: "AccentColor", kind: AllowedKind::DwordAny, description: "Window accent colour (ABGR)" },
     AllowedValue { key: DWM, name: "ColorizationColor", kind: AllowedKind::DwordAny, description: "Colorization colour (ARGB)" },
     AllowedValue { key: EXPLORER_ACCENT, name: "AccentColorMenu", kind: AllowedKind::DwordAny, description: "Start/taskbar accent colour (ABGR)" },
+    AllowedValue { key: EXPLORER_ACCENT, name: "StartColorMenu", kind: AllowedKind::DwordAny, description: "Start/taskbar colour in dark mode (ABGR)" },
+    AllowedValue { key: EXPLORER_ACCENT, name: "AccentPalette", kind: AllowedKind::Bytes(32), description: "Accent palette (8 shades) Windows 11 uses to paint Start and the taskbar" },
     AllowedValue { key: EXPLORER_ADV, name: "TaskbarAl", kind: AllowedKind::DwordRange(0, 1), description: "Taskbar alignment (0 left, 1 centre)" },
     AllowedValue { key: EXPLORER_ADV, name: "TaskbarSi", kind: AllowedKind::DwordRange(0, 2), description: "Taskbar size on Windows 11 21H2 (0 small, 1 medium, 2 large)" },
     AllowedValue { key: CURSORS, name: "", kind: AllowedKind::SafeString, description: "Active cursor scheme name" },
@@ -115,6 +120,7 @@ pub fn is_allowed_write(key: &str, name: &str, data: &RegData) -> bool {
                 (AllowedKind::Bool01, RegData::Dword(v)) => *v <= 1,
                 (AllowedKind::DwordAny, RegData::Dword(_)) => true,
                 (AllowedKind::DwordRange(lo, hi), RegData::Dword(v)) => (lo..=hi).contains(v),
+                (AllowedKind::Bytes(n), RegData::Binary(b)) => b.len() == n,
                 (AllowedKind::SafeString, RegData::String(s)) => {
                     s.len() <= 64 && s.chars().all(|c| c.is_alphanumeric() || " -_.".contains(c))
                 }
@@ -203,9 +209,45 @@ fn dw(b: bool) -> RegData {
     RegData::Dword(b as u32)
 }
 
+/// The 8-shade accent palette Windows 11 stores in `AccentPalette`
+/// (3 lighter shades, the base, 3 darker shades, and a deep shade), each
+/// as R,G,B,0. The taskbar and Start use the darker shades in dark mode.
+pub fn accent_palette(c: crate::color::Color) -> [crate::color::Color; 8] {
+    use crate::color::Color;
+    let w = Color::WHITE;
+    let b = Color::BLACK;
+    [c.mix(w, 0.60), c.mix(w, 0.40), c.mix(w, 0.20), c, c.mix(b, 0.25), c.mix(b, 0.45), c.mix(b, 0.65), c.mix(b, 0.80)]
+}
+
+pub fn accent_palette_bytes(c: crate::color::Color) -> Vec<u8> {
+    accent_palette(c).iter().flat_map(|s| [s.r, s.g, s.b, 0]).collect()
+}
+
+/// Native settings actually applied: when the *Windows taskbar* is the target
+/// and the user picked a taskbar colour, colour the real taskbar through
+/// Windows' official route (accent colour on taskbar + dark Windows mode),
+/// which works on every Windows 11 build without any unofficial mechanism.
+pub fn effective_native(theme: &Theme) -> crate::theme::NativeSettings {
+    let mut n = theme.native.clone();
+    let tb = &theme.taskbar;
+    let d = crate::theme::TaskbarConfig::default();
+    let colour_changed = tb.surface.background != d.surface.background || tb.surface.material != d.surface.material && tb.surface.material == crate::theme::Material::Gradient;
+    if !tb.use_fristy_taskbar && colour_changed {
+        let c = if tb.surface.material == crate::theme::Material::Gradient { tb.surface.gradient.from } else { tb.surface.background };
+        n.accent_color = Some(c.with_alpha(255));
+        n.accent_on_taskbar = Some(true);
+        n.system_dark_mode = Some(true);
+    }
+    if !tb.use_fristy_taskbar && matches!(tb.surface.material, crate::theme::Material::Transparent | crate::theme::Material::Blur | crate::theme::Material::Acrylic | crate::theme::Material::Mica) && n.transparency_effects.is_none() {
+        n.transparency_effects = Some(true);
+    }
+    n
+}
+
 pub fn plan(theme: &Theme, caps: &Capabilities, opts: &PlanOptions) -> ApplyPlan {
     let mut p = ApplyPlan::default();
-    let n = &theme.native;
+    let n_eff = effective_native(theme);
+    let n = &n_eff;
     let mut color_changed = false;
     let reg = |p: &mut ApplyPlan, key: &str, name: &str, data: RegData| {
         debug_assert!(is_allowed_write(key, name, &data), "planner produced non-allowlisted write {key}\\{name}");
@@ -247,6 +289,9 @@ pub fn plan(theme: &Theme, caps: &Capabilities, opts: &PlanOptions) -> ApplyPlan
             // ColorizationColor is ARGB with ~0xC4 alpha, as Settings writes it.
             let argb = 0xC4u32 << 24 | (opaque.r as u32) << 16 | (opaque.g as u32) << 8 | opaque.b as u32;
             reg(&mut p, DWM, "ColorizationColor", RegData::Dword(argb));
+            // Windows 11 paints Start/taskbar from the palette, not AccentColorMenu alone.
+            reg(&mut p, EXPLORER_ACCENT, "AccentPalette", RegData::Binary(accent_palette_bytes(opaque)));
+            reg(&mut p, EXPLORER_ACCENT, "StartColorMenu", RegData::Dword(accent_palette(opaque)[5].with_alpha(255).to_abgr_u32()));
             color_changed = true;
         }
     }
@@ -486,6 +531,34 @@ mod tests {
         t.taskbar.use_fristy_taskbar = true;
         let p = plan(&t, &caps(), &PlanOptions { allow_native_taskbar_effect: true, ..Default::default() });
         assert!(p.ops.contains(&Op::SetNativeTaskbarShape { shape: crate::native_taskbar::NativeTaskbarShape::FULL }));
+    }
+
+    #[test]
+    fn taskbar_colour_uses_official_accent_route() {
+        let mut t = Theme::default();
+        t.taskbar.surface.background = crate::color::Color::rgb(200, 20, 60);
+        // works without the unofficial-effects consent
+        let p = plan(&t, &caps(), &PlanOptions::default());
+        let has = |name: &str| p.ops.iter().any(|o| matches!(o, Op::SetRegistry { name: n, .. } if n == name));
+        assert!(has("AccentPalette") && has("AccentColorMenu") && has("StartColorMenu") && has("ColorPrevalence") && has("SystemUsesLightTheme"));
+        for o in &p.ops {
+            if let Op::SetRegistry { key, name, data } = o {
+                assert!(is_allowed_write(key, name, data), "{name}");
+            }
+        }
+        assert!(p.ops.contains(&Op::SetRegistry { key: PERSONALIZE.into(), name: "ColorPrevalence".into(), data: RegData::Dword(1) }));
+        // FRISTY taskbar target leaves Windows' accent alone
+        t.taskbar.use_fristy_taskbar = true;
+        let p = plan(&t, &caps(), &PlanOptions::default());
+        assert!(!p.ops.iter().any(|o| matches!(o, Op::SetRegistry { name, .. } if name == "AccentPalette")));
+    }
+
+    #[test]
+    fn palette_bytes_shape() {
+        let b = accent_palette_bytes(crate::color::Color::rgb(0, 120, 215));
+        assert_eq!(b.len(), 32);
+        assert_eq!(&b[12..16], &[0, 120, 215, 0]);
+        assert!(!is_allowed_write(EXPLORER_ACCENT, "AccentPalette", &RegData::Binary(vec![0; 31])));
     }
 
     #[test]

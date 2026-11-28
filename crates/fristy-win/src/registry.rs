@@ -57,6 +57,7 @@ fn read_value(k: &Key, name: &str) -> Result<Option<RegData>, PlatformError> {
             let s = String::from_utf16_lossy(&w);
             Some(RegData::String(s.trim_end_matches('\0').to_string()))
         }
+        REG_BINARY => Some(RegData::Binary(buf)),
         // Other types are never written by FRISTY; treat as opaque/absent.
         _ => None,
     })
@@ -91,6 +92,7 @@ fn write_raw(key: &str, name: &str, data: &RegData) -> Result<(), PlatformError>
             let bytes: Vec<u8> = w.iter().flat_map(|c| c.to_le_bytes()).collect();
             unsafe { RegSetValueExW(k.0, &n, Some(0), REG_SZ, Some(&bytes)) }
         }
+        RegData::Binary(b) => unsafe { RegSetValueExW(k.0, &n, Some(0), REG_BINARY, Some(b)) },
     };
     if r.is_err() {
         return Err(api(r, &format!("set {key}\\{name}")));
@@ -109,7 +111,7 @@ pub fn write_hkcu(key: &str, name: &str, data: &RegData) -> Result<(), PlatformE
 
 pub fn delete_hkcu_value(key: &str, name: &str) -> Result<(), PlatformError> {
     // Deleting is only allowed for values FRISTY is allowed to write.
-    let probe_ok = is_allowed_write(key, name, &RegData::Dword(0)) || is_allowed_write(key, name, &RegData::Dword(32)) || is_allowed_write(key, name, &RegData::String(String::new()));
+    let probe_ok = is_allowed_write(key, name, &RegData::Dword(0)) || is_allowed_write(key, name, &RegData::Dword(32)) || is_allowed_write(key, name, &RegData::String(String::new())) || is_allowed_write(key, name, &RegData::Binary(vec![0; 32]));
     if !probe_ok {
         return Err(PlatformError::NotAllowed(format!("delete {key}\\{name}")));
     }

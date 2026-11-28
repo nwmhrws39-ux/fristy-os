@@ -77,7 +77,7 @@ function previewSupport(): T.NativeSupport {
   const alt = (alternative: string, reason: string): T.OptionSupport => ({ how: "alternative", alternative, reason });
   const xaml = "On Windows 11 22H2+ Explorer's XAML background can partly cover the effect.";
   return { build: 22631, windows: "Windows 11 23H2 (preview assumption)", options: [
-    ["transparency", p("Window composition", xaml)], ["opacity", p("Window composition", xaml)], ["blur", p("Window composition", xaml)], ["acrylic", p("Window composition", xaml)], ["color", p("Window composition", xaml)],
+    ["transparency", p("Window composition", xaml)], ["opacity", p("Window composition", xaml)], ["blur", p("Window composition", xaml)], ["acrylic", p("Window composition", xaml)], ["color", n("Windows accent colour on taskbar (official)")],
     ["gradient", alt("FRISTY taskbar", "One tint colour only on the Windows taskbar")], ["rounded_corners", p("Window region", "Corners are clipped, not anti-aliased")], ["floating", p("Window region", "Maximised windows stop at full taskbar height")],
     ["width", p("Window region", "Use centre alignment")], ["height", alt("FRISTY taskbar", "Windows 11 22H2+ removed size settings")], ["icon_size", alt("FRISTY taskbar", "Windows 11 22H2+ removed size settings")],
     ["icon_spacing", alt("FRISTY taskbar", "No Windows setting")], ["alignment", n("TaskbarAl")], ["auto_hide", n("ABM_SETSTATE")], ["start_button", alt("FRISTY Start button overlay", "Drawn inside Explorer")],

@@ -80,6 +80,13 @@ export function TaskbarPage() {
           <Toggle label="Hide the Windows taskbar while FRISTY's is running" checked={settings.plan.allow_hide_native_taskbar} onChange={(v) => saveSettings({ ...settings, plan: { ...settings.plan, allow_hide_native_taskbar: v } })}
             hint="Reversible: it is shown again on exit, on crash (watchdog) and with Ctrl+Alt+Shift+F12" />
         )}
+        {native && sup && sup.build >= 22621 && (
+          <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-[12px] space-y-2">
+            <p><b>On this Windows build ({sup.build}) Windows protects its taskbar's look.</b> FRISTY can change its <b>colour</b> (official Windows accent colour, works on every build), alignment, auto-hide and shape. Full transparency, blur and gradients are drawn over by Explorer and would need code injection, which FRISTY never does.</p>
+            <p>For complete control, use the FRISTY taskbar and hide the Windows one (fully reversible — Ctrl+Alt+Shift+F12 brings it back).</p>
+            <Button small onClick={() => { saveSettings({ ...settings, plan: { ...settings.plan, allow_hide_native_taskbar: true } }); set("taskbar.use_fristy_taskbar", true); toast("Switched to the FRISTY taskbar — press Apply now", "ok"); }}>Use FRISTY taskbar with full control</Button>
+          </div>
+        )}
         {unsupportedHere.length > 0 && (
           <details className="rounded-lg bg-ink-800 px-3 py-2 text-[12px]"><summary className="cursor-pointer text-ink-200">{unsupportedHere.length} options need an alternative on this Windows build</summary>
             <ul className="mt-2 space-y-1 text-ink-300">{unsupportedHere.map(([k, v]) => <li key={k}><b className="text-ink-100">{k.replace(/_/g, " ")}</b>: {"reason" in v ? v.reason : ""} → {"alternative" in v ? v.alternative : ""}</li>)}</ul></details>

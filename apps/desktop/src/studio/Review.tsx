@@ -15,6 +15,8 @@ export function describeOp(o: Op): string | null {
         ColorPrevalence: (v) => `Accent colour ${v ? "shown" : "hidden"} (${o.key.includes("DWM") ? "title bars" : "Start & taskbar"})`,
         AccentColor: () => "Window accent colour",
         AccentColorMenu: () => "Start/taskbar accent colour",
+        AccentPalette: () => "Windows accent palette (colours the taskbar)",
+        StartColorMenu: () => "Start/taskbar colour (dark mode)",
         ColorizationColor: () => "Colorization colour",
         TaskbarAl: (v) => `Windows taskbar icons aligned ${v ? "center" : "left"}`,
       };
