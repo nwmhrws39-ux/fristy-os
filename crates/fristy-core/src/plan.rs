@@ -150,6 +150,8 @@ pub enum Op {
     BroadcastTraySettings,
     StartComponent { component: Component },
     StopComponent { component: Component },
+    /// Composition effect on the Windows taskbar (opt-in, reversible).
+    SetNativeTaskbarEffect { effect: crate::theme::NativeTaskbarEffect },
     /// Hide the native taskbar while the FRISTY taskbar runs (opt-in, reversible).
     HideNativeTaskbar,
     ShowNativeTaskbar,
@@ -160,7 +162,7 @@ impl Op {
     pub fn touches_windows(&self) -> bool {
         matches!(
             self,
-            Op::SetRegistry { .. } | Op::SetNativeAutoHide { .. } | Op::SetWallpaper { .. } | Op::HideNativeTaskbar | Op::ReloadCursors
+            Op::SetRegistry { .. } | Op::SetNativeAutoHide { .. } | Op::SetWallpaper { .. } | Op::HideNativeTaskbar | Op::ReloadCursors | Op::SetNativeTaskbarEffect { .. }
         )
     }
 }
@@ -185,6 +187,9 @@ pub struct PlanOptions {
     pub allow_hide_native_taskbar: bool,
     /// The user allowed the unofficial live-wallpaper desktop layer.
     pub allow_live_wallpaper_layer: bool,
+    /// The user allowed colour/transparency effects on the Windows taskbar.
+    #[serde(default)]
+    pub allow_native_taskbar_effect: bool,
 }
 
 fn dw(b: bool) -> RegData {
@@ -289,6 +294,13 @@ pub fn plan(theme: &Theme, caps: &Capabilities, opts: &PlanOptions) -> ApplyPlan
             reg(&mut p, SOUND_SCHEMES, "", RegData::String(s.clone()));
         }
     }
+    if let Some(fx) = n.taskbar_effect {
+        if fx.mode != crate::theme::NativeTaskbarMode::Normal && !opts.allow_native_taskbar_effect {
+            p.skipped.push(Skipped { setting: "native.taskbar_effect".into(), reason: "Turn on 'Change the Windows taskbar look' in Taskbar settings to allow this experimental effect".into() });
+        } else if gate(&mut p, Feature::NativeTaskbarComposition, "native.taskbar_effect") {
+            p.ops.push(Op::SetNativeTaskbarEffect { effect: fx });
+        }
+    }
     if color_changed {
         p.ops.push(Op::BroadcastColorChange);
     }
@@ -364,7 +376,7 @@ mod tests {
     #[test]
     fn every_preset_plans_only_allowlisted_writes() {
         for t in builtin_themes() {
-            let p = plan(&t, &caps(), &PlanOptions { allow_hide_native_taskbar: true, allow_live_wallpaper_layer: true });
+            let p = plan(&t, &caps(), &PlanOptions { allow_hide_native_taskbar: true, allow_live_wallpaper_layer: true, allow_native_taskbar_effect: true });
             for op in &p.ops {
                 if let Op::SetRegistry { key, name, data } = op {
                     assert!(is_allowed_write(key, name, data), "{}: {key}\\{name}", t.id);
@@ -431,6 +443,18 @@ mod tests {
         assert!(p.skipped.iter().any(|s| s.setting == "taskbar.edge"));
         assert!(p.skipped.iter().any(|s| s.setting == "taskbar.surface"));
         assert!(p.ops.contains(&Op::ShowNativeTaskbar));
+    }
+
+    #[test]
+    fn native_taskbar_effect_requires_consent() {
+        use crate::theme::{NativeTaskbarEffect, NativeTaskbarMode};
+        let mut t = Theme::default();
+        t.native.taskbar_effect = Some(NativeTaskbarEffect { mode: NativeTaskbarMode::Acrylic, color: crate::color::Color::rgba(20, 0, 40, 80) });
+        let p = plan(&t, &caps(), &PlanOptions::default());
+        assert!(!p.ops.iter().any(|o| matches!(o, Op::SetNativeTaskbarEffect { .. })));
+        assert!(p.skipped.iter().any(|s| s.setting == "native.taskbar_effect"));
+        let p = plan(&t, &caps(), &PlanOptions { allow_native_taskbar_effect: true, ..Default::default() });
+        assert!(p.ops.iter().any(|o| matches!(o, Op::SetNativeTaskbarEffect { .. })));
     }
 
     #[test]

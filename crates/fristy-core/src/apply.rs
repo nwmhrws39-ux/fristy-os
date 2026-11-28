@@ -29,6 +29,7 @@ enum Undo {
     AutoHide(bool),
     Wallpaper(String),
     TaskbarVisible(bool),
+    TaskbarEffectOff,
     Component(Component, bool),
 }
 
@@ -99,6 +100,10 @@ pub fn apply(p: &dyn Platform, store: &Store, theme: &Theme, plan: &ApplyPlan, p
                 Op::StopComponent { component } => {
                     p.set_component(*component, false)?;
                 }
+                Op::SetNativeTaskbarEffect { effect } => {
+                    p.set_native_taskbar_effect(*effect)?;
+                    journal.push(Undo::TaskbarEffectOff);
+                }
                 Op::HideNativeTaskbar => {
                     p.set_native_taskbar_visible(false)?;
                     journal.push(Undo::TaskbarVisible(true));
@@ -126,6 +131,7 @@ fn rollback(p: &dyn Platform, journal: Vec<Undo>) -> Vec<String> {
             Undo::AutoHide(v) => p.set_native_auto_hide(v),
             Undo::Wallpaper(w) => p.set_wallpaper(None, &w),
             Undo::TaskbarVisible(v) => p.set_native_taskbar_visible(v),
+            Undo::TaskbarEffectOff => p.set_native_taskbar_effect(normal_effect()),
             Undo::Component(c, v) => p.set_component(c, v),
         };
         if let Err(e) = r {
@@ -134,6 +140,10 @@ fn rollback(p: &dyn Platform, journal: Vec<Undo>) -> Vec<String> {
     }
     let _ = p.broadcast_setting_change(COLOR_AREA);
     errs
+}
+
+pub fn normal_effect() -> crate::theme::NativeTaskbarEffect {
+    crate::theme::NativeTaskbarEffect { mode: crate::theme::NativeTaskbarMode::Normal, color: crate::color::Color::rgba(0, 0, 0, 0) }
 }
 
 #[derive(Debug, Clone, Serialize, Default)]
@@ -151,6 +161,9 @@ pub fn restore_windows_defaults(p: &dyn Platform, store: &Store) -> Result<Resto
     // everything else fails.
     if let Err(e) = p.set_native_taskbar_visible(true) {
         rep.errors.push(format!("show taskbar: {e}"));
+    }
+    if let Err(e) = p.set_native_taskbar_effect(normal_effect()) {
+        rep.errors.push(format!("taskbar effect: {e}"));
     }
     for c in [Component::Taskbar, Component::StartMenu, Component::Dock, Component::Island, Component::Widgets, Component::LiveWallpaper] {
         let _ = p.set_component(c, false);
@@ -238,6 +251,7 @@ mod tests {
         assert!(r.errors.is_empty(), "{:?}", r.errors);
         assert_eq!(*p.reg.lock().unwrap(), before, "registry identical to pre-FRISTY state");
         assert!(*p.taskbar_visible.lock().unwrap());
+        assert_eq!(*p.taskbar_effect.lock().unwrap(), crate::theme::NativeTaskbarMode::Normal);
         assert!(p.components.lock().unwrap().values().all(|v| !v));
     }
 

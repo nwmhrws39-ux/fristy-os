@@ -111,6 +111,8 @@ fn policy(app: AppHandle) {
                 }
                 last_rule_profile = want;
             }
+            // Explorer resets composition on Start/hover/theme events
+            fristy_win::platform::reapply_native_effect();
             std::thread::sleep(Duration::from_millis(1000));
         }
     });

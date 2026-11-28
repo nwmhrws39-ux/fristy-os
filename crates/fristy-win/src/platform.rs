@@ -6,6 +6,16 @@ use fristy_core::platform::{Platform, PlatformError};
 use std::path::PathBuf;
 use std::sync::Arc;
 
+/// The effect currently requested for the Windows taskbar (re-applied
+/// periodically because Explorer resets it).
+pub static ACTIVE_EFFECT: std::sync::Mutex<Option<fristy_core::theme::NativeTaskbarEffect>> = std::sync::Mutex::new(None);
+
+pub fn reapply_native_effect() {
+    if let Some(fx) = *ACTIVE_EFFECT.lock().unwrap() {
+        let _ = taskbar::set_native_effect(fx);
+    }
+}
+
 pub type ComponentHook = Arc<dyn Fn(Component, bool) -> Result<(), String> + Send + Sync>;
 
 pub struct WinPlatform {
@@ -57,6 +67,11 @@ impl Platform for WinPlatform {
     fn set_native_taskbar_visible(&self, visible: bool) -> Result<(), PlatformError> {
         taskbar::set_native_visible(visible)
     }
+    fn set_native_taskbar_effect(&self, fx: fristy_core::theme::NativeTaskbarEffect) -> Result<(), PlatformError> {
+        let r = taskbar::set_native_effect(fx);
+        *ACTIVE_EFFECT.lock().unwrap() = if fx.mode == fristy_core::theme::NativeTaskbarMode::Normal { None } else { Some(fx) };
+        r
+    }
     fn set_component(&self, c: Component, running: bool) -> Result<(), PlatformError> {
         (self.components)(c, running).map_err(PlatformError::Api)
     }
@@ -93,6 +108,8 @@ impl Platform for WinPlatform {
 /// watchdog, the hotkey and `FristyOS.exe --emergency-restore`.
 pub fn emergency_show_desktop() {
     let _ = taskbar::set_native_visible(true);
+    *ACTIVE_EFFECT.lock().unwrap() = None;
+    let _ = taskbar::set_native_effect(fristy_core::apply::normal_effect());
     taskbar::restart_explorer_if_missing();
     taskbar::broadcast_setting_change("TraySettings");
 }

@@ -143,3 +143,77 @@ pub fn restart_explorer_if_missing() -> bool {
     let windir = std::env::var("WINDIR").unwrap_or_else(|_| r"C:\Windows".into());
     std::process::Command::new(format!(r"{windir}\explorer.exe")).spawn().is_ok()
 }
+
+// ---- Windows taskbar colour / transparency effect (unofficial) ----------------
+//
+// `SetWindowCompositionAttribute` is an undocumented user32 export that
+// Windows itself and tools like TranslucentTB use to set accent/blur effects
+// on top-level windows. FRISTY calls it on the Explorer taskbar windows from
+// its own process — nothing is injected into Explorer. Explorer resets the
+// effect on some events, so the app re-applies it periodically while enabled.
+// Mode `Normal` restores Windows' own appearance (ACCENT_DISABLED).
+
+use fristy_core::theme::{NativeTaskbarEffect, NativeTaskbarMode};
+use windows::core::s;
+use windows::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryW};
+
+#[repr(C)]
+struct AccentPolicy {
+    accent_state: u32,
+    accent_flags: u32,
+    gradient_color: u32,
+    animation_id: u32,
+}
+
+#[repr(C)]
+struct WinCompAttrData {
+    attribute: u32,
+    data: *mut core::ffi::c_void,
+    size: usize,
+}
+
+type SwcaFn = unsafe extern "system" fn(HWND, *mut WinCompAttrData) -> i32;
+
+fn swca() -> Option<SwcaFn> {
+    unsafe {
+        let lib = LoadLibraryW(w!("user32.dll")).ok()?;
+        let p = GetProcAddress(lib, s!("SetWindowCompositionAttribute"))?;
+        Some(std::mem::transmute::<unsafe extern "system" fn() -> isize, SwcaFn>(p))
+    }
+}
+
+const WCA_ACCENT_POLICY: u32 = 19;
+const ACCENT_DISABLED: u32 = 0;
+const ACCENT_ENABLE_GRADIENT: u32 = 1;
+const ACCENT_ENABLE_TRANSPARENTGRADIENT: u32 = 2;
+const ACCENT_ENABLE_BLURBEHIND: u32 = 3;
+const ACCENT_ENABLE_ACRYLICBLURBEHIND: u32 = 4;
+
+pub fn set_native_effect(fx: NativeTaskbarEffect) -> Result<(), PlatformError> {
+    let f = swca().ok_or_else(|| PlatformError::Unsupported("SetWindowCompositionAttribute not available".into()))?;
+    let (state, mut color) = match fx.mode {
+        NativeTaskbarMode::Normal => (ACCENT_DISABLED, 0),
+        NativeTaskbarMode::Clear => (ACCENT_ENABLE_TRANSPARENTGRADIENT, fx.color.to_abgr_u32()),
+        NativeTaskbarMode::Blur => (ACCENT_ENABLE_BLURBEHIND, fx.color.to_abgr_u32()),
+        NativeTaskbarMode::Acrylic => (ACCENT_ENABLE_ACRYLICBLURBEHIND, fx.color.to_abgr_u32()),
+        NativeTaskbarMode::Opaque => (ACCENT_ENABLE_GRADIENT, fx.color.with_alpha(255).to_abgr_u32()),
+    };
+    // Acrylic with alpha 0 renders as fully opaque on some builds; keep >= 1.
+    if state == ACCENT_ENABLE_ACRYLICBLURBEHIND && color >> 24 == 0 {
+        color |= 0x0100_0000;
+    }
+    let wins = tray_windows();
+    if wins.is_empty() {
+        return Err(PlatformError::Api("Explorer taskbar not found".into()));
+    }
+    for h in wins {
+        let mut policy = AccentPolicy { accent_state: state, accent_flags: if state == ACCENT_DISABLED { 0 } else { 2 }, gradient_color: color, animation_id: 0 };
+        let mut data = WinCompAttrData { attribute: WCA_ACCENT_POLICY, data: &mut policy as *mut _ as *mut _, size: std::mem::size_of::<AccentPolicy>() };
+        unsafe { f(h, &mut data) };
+    }
+    if fx.mode == NativeTaskbarMode::Normal {
+        // let Explorer repaint its own background
+        broadcast_setting_change("TraySettings");
+    }
+    Ok(())
+}

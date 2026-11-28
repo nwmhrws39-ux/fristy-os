@@ -152,6 +152,7 @@ fn reapply_without_history(app: &AppHandle, t: Theme) -> R<()> {
             plan::Op::StartComponent { component } => fristy_core::platform::Platform::set_component(&pf, *component, true),
             plan::Op::StopComponent { component } => fristy_core::platform::Platform::set_component(&pf, *component, false),
             plan::Op::HideNativeTaskbar => fristy_core::platform::Platform::set_native_taskbar_visible(&pf, false),
+            plan::Op::SetNativeTaskbarEffect { effect } => fristy_core::platform::Platform::set_native_taskbar_effect(&pf, *effect),
             plan::Op::ShowNativeTaskbar => fristy_core::platform::Platform::set_native_taskbar_visible(&pf, true),
             plan::Op::ReloadCursors => fristy_core::platform::Platform::reload_cursors(&pf),
             plan::Op::SetWallpaper { resource } => fristy_core::platform::Platform::resolve_resource(&pf, resource).and_then(|p| fristy_core::platform::Platform::set_wallpaper(&pf, None, &p)),

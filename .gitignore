@@ -4,3 +4,4 @@ dist/
 *.log
 apps/desktop/src-tauri/gen/
 *.tsbuildinfo
+apps/desktop/src-tauri/binaries/*.exe

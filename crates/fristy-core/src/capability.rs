@@ -63,6 +63,7 @@ pub enum Feature {
     NativeTaskbarTopOrSide,
     NativeTaskbarCustomColor,
     NativeTaskbarSize,
+    NativeTaskbarComposition,
     FristyTaskbar,
     FristyTaskbarAppBar,
     HideNativeTaskbar,
@@ -144,6 +145,10 @@ pub fn detect(version: WindowsVersion, is_64bit: bool) -> Capabilities {
             uns("Windows only tints its taskbar with the accent colour; arbitrary colours, gradients and blur require the FRISTY taskbar"),
         ),
         (NativeTaskbarSize, uns("Windows 11 removed taskbar size settings; the FRISTY taskbar supports 24–96 px")),
+        (
+            NativeTaskbarComposition,
+            unofficial("Applies transparency/blur/acrylic/tint to the Windows taskbar window with SetWindowCompositionAttribute (undocumented, no code injection). On Windows 11 22H2+ Explorer's XAML layer can partly cover the effect; FRISTY re-applies it when Explorer resets it, and removing it restores Windows' look"),
+        ),
         (FristyTaskbar, FristyComponent),
         (FristyTaskbarAppBar, Native),
         (

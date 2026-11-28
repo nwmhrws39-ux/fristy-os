@@ -477,6 +477,26 @@ impl Default for Motion {
     }
 }
 
+/// Effect applied directly to the Windows (Explorer) taskbar window.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum NativeTaskbarMode {
+    /// Windows' own look (effect removed).
+    #[default]
+    Normal,
+    Clear,
+    Blur,
+    Acrylic,
+    Opaque,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct NativeTaskbarEffect {
+    pub mode: NativeTaskbarMode,
+    /// Tint colour; alpha controls strength.
+    pub color: Color,
+}
+
 /// Native Windows settings FRISTY may change through supported, per-user
 /// mechanisms. `None` means "leave as is".
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -493,6 +513,8 @@ pub struct NativeSettings {
     pub wallpaper: Option<String>,
     pub cursor_scheme: Option<String>,
     pub sound_scheme: Option<String>,
+    /// Colour/transparency effect on the Windows taskbar itself (unofficial, opt-in).
+    pub taskbar_effect: Option<NativeTaskbarEffect>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
