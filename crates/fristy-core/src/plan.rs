@@ -145,7 +145,7 @@ pub fn plan(theme: &Theme, caps: &Capabilities, opts: &PlanOptions) -> ApplyPlan
     let mut p = ApplyPlan::default();
     let n = &theme.native;
     let mut color_changed = false;
-    let mut reg = |p: &mut ApplyPlan, key: &str, name: &str, data: RegData| {
+    let reg = |p: &mut ApplyPlan, key: &str, name: &str, data: RegData| {
         debug_assert!(is_allowed_write(key, name, &data), "planner produced non-allowlisted write {key}\\{name}");
         p.ops.push(Op::SetRegistry { key: key.into(), name: name.into(), data });
     };
