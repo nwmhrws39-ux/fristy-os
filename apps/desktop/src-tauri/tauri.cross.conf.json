@@ -1,0 +1,14 @@
+{
+  "bundle": {
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper",
+        "silent": true
+      }
+    },
+    "resources": {
+      "resources/": "resources/",
+      "binaries/WebView2Loader.dll": "WebView2Loader.dll"
+    }
+  }
+}

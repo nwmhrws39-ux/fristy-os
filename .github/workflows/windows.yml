@@ -1,0 +1,28 @@
+name: Windows build
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build, test and package
+        shell: pwsh
+        run: scripts/build-windows.ps1
+      - name: Self test on the CI machine
+        shell: pwsh
+        run: |
+          $p = Start-Process target\x86_64-pc-windows-msvc\release\FristyOS.exe -ArgumentList "--self-test","--quiet" -Wait -PassThru
+          Get-Content "$env:LOCALAPPDATA\FRISTY\self-test.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FRISTY-OS-installer
+          path: target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe

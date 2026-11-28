@@ -59,7 +59,7 @@
     "licenseFile": "../../../docs/legal/en/EULA.md",
     "windows": {
       "webviewInstallMode": {
-        "type": "embedBootstrapper",
+        "type": "offlineInstaller",
         "silent": true
       },
       "allowDowngrades": false,
@@ -71,7 +71,10 @@
           "Hebrew"
         ],
         "installerIcon": "icons/icon.ico",
-        "installerHooks": "installer/hooks.nsh"
+        "installerHooks": "installer/hooks.nsh",
+        "customLanguageFiles": {
+          "Hebrew": "installer/Hebrew.nsh"
+        }
       }
     }
   }

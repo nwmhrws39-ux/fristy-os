@@ -157,6 +157,9 @@ fn analyze(p: &Path) -> String {
 
 /// Returns Some(exit code) if a CLI action was handled.
 pub fn run(args: &[String]) -> Option<i32> {
+    if args.iter().any(|a| a == "--self-test") {
+        return Some(self_test());
+    }
     if args.iter().any(|a| a == "--emergency-restore") {
         fristy_win::platform::emergency_show_desktop();
         return Some(0);
@@ -229,3 +232,57 @@ impl WinPlatformNoUi {
         Self(fristy_win::platform::WinPlatform::new(lib, std::sync::Arc::new(|_, _| Ok(()))))
     }
 }
+
+/// `FristyOS.exe --self-test`: read-only checks of every Windows integration,
+/// written to %LOCALAPPDATA%\FRISTY\self-test.txt. Changes nothing.
+pub fn self_test() -> i32 {
+    let mut out = Vec::<String>::new();
+    let mut info = Vec::<String>::new();
+    let mut fails = 0;
+    let mut check = |name: &str, r: Result<String, String>| {
+        match r {
+            Ok(s) => out.push(format!("PASS  {name}: {s}")),
+            Err(e) => {
+                fails += 1;
+                out.push(format!("FAIL  {name}: {e}"));
+            }
+        }
+    };
+    let v = fristy_win::version::windows_version();
+    check("Windows 11 x64", if v.is_windows11() { Ok(format!("{} build {}.{}", v.marketing_name(), v.build, v.ubr)) } else { Err(format!("build {}", v.build)) });
+    check("Explorer taskbar found", if fristy_win::taskbar::native_present() { Ok("Shell_TrayWnd present".into()) } else { Err("not found".into()) });
+    check("Taskbar visible", if fristy_win::taskbar::native_visible() { Ok("yes".into()) } else { Err("hidden — run --emergency-restore".into()) });
+    check("Registry read (HKCU)", fristy_win::registry::read_hkcu(fristy_core::plan::EXPLORER_ADV, "TaskbarAl").map(|v| format!("TaskbarAl = {v:?}")).map_err(|e| e.to_string()));
+    check("Allowlist blocks unsafe writes", match fristy_win::registry::write_hkcu(r"Software\Microsoft\Windows\CurrentVersion\Policies\System", "EnableLUA", &RegDataAlias::Dword(0)) {
+        Err(fristy_core::platform::PlatformError::NotAllowed(_)) => Ok("refused as expected".into()),
+        other => Err(format!("unexpected: {other:?}")),
+    });
+    check("Monitors", { let m = fristy_win::windows_list::monitors(); if m.is_empty() { Err("none".into()) } else { Ok(format!("{} monitor(s)", m.len())) } });
+    check("Window list", Ok(format!("{} taskbar window(s)", fristy_win::windows_list::list_windows().len())));
+    let mut s = fristy_win::metrics::Sampler::new();
+    let _ = s.sample();
+    std::thread::sleep(std::time::Duration::from_millis(500));
+    let m = s.sample();
+    check("CPU metric", m.cpu_percent.map(|c| format!("{c:.0}%")).ok_or_else(|| "unavailable".into()));
+    check("RAM metric", m.ram_total_bytes.map(|t| format!("{} MB total", t / 1048576)).ok_or_else(|| "unavailable".into()));
+    info.push(format!("INFO  GPU metric: {}", m.gpu_percent.map(|g| format!("{g:.0}%")).unwrap_or("unavailable on this driver".into())));
+    check("Start button located (UI Automation)", fristy_win::uia::start_button_rect().map(|r| format!("{:?}", (r.left, r.top, r.right, r.bottom))).ok_or_else(|| "not found — Start overlay will be unavailable".into()));
+    check("Clock located (UI Automation)", fristy_win::uia::clock_rect().map(|r| format!("{:?}", (r.left, r.top, r.right, r.bottom))).ok_or_else(|| "not found — clock overlay will be unavailable".into()));
+    check("Wallpaper API", fristy_win::wallpaper::current().map(|w| format!("{} monitor(s)", w.len())).map_err(|e| e.to_string()));
+    info.push(format!("INFO  Media session: {}", fristy_win::media::now_playing().map(|n| n.title).unwrap_or("none playing".into())));
+    let a = fristy_win::audio::state();
+    info.push(format!("INFO  Audio: volume {:?}, mic muted {:?}", a.volume_percent, a.mic_muted));
+    info.push(format!("INFO  Apps in Start: {}", fristy_win::apps::list_apps().map(|a| a.len()).unwrap_or(0)));
+    drop(check);
+    out.extend(info);
+    let report = format!("FRISTY OS self test — {}\n\n{}\n\n{} failure(s)\n", env!("CARGO_PKG_VERSION"), out.join("\n"), fails);
+    let dir = fristy_win::platform::fristy_data_dir();
+    let _ = std::fs::create_dir_all(&dir);
+    let _ = std::fs::write(dir.join("self-test.txt"), &report);
+    if !std::env::args().any(|a| a == "--quiet") {
+        msg("FRISTY OS self test", &report, fails > 0);
+    }
+    if fails > 0 { 1 } else { 0 }
+}
+
+use fristy_core::plan::RegData as RegDataAlias;

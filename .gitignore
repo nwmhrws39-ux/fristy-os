@@ -5,3 +5,4 @@ dist/
 apps/desktop/src-tauri/gen/
 *.tsbuildinfo
 apps/desktop/src-tauri/binaries/*.exe
+apps/desktop/src-tauri/binaries/*.dll
