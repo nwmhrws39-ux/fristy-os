@@ -22,3 +22,4 @@ pub mod recovery;
 pub mod wallpaper;
 pub mod remote;
 pub mod catalog;
+pub mod layout;

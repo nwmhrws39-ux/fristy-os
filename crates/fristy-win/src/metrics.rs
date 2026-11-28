@@ -43,6 +43,11 @@ pub struct Sampler {
     cpus: u32,
 }
 
+// SAFETY: PDH query/counter handles are process-wide handles that PDH allows
+// to be used from any thread; FRISTY only ever accesses a Sampler through a
+// Mutex, so calls are never concurrent.
+unsafe impl Send for Sampler {}
+
 impl Default for Sampler {
     fn default() -> Self {
         Self::new()
