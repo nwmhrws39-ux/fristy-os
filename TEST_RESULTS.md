@@ -12,7 +12,21 @@ Environment of record: Linux container (cross-compilation to `x86_64-pc-windows-
 | Cross-built binaries | — | `scripts/build-installer-cross.sh` | ✅ `FristyOS.exe`, `FristyWatchdog.exe` (PE32+ x64 GUI), NSIS installer produced; contents verified with 7-Zip |
 | UI screenshots in a browser (preview mode) | — | Playwright | ✅ no console errors |
 
-## Not yet tested on Windows (must be run on a Windows 11 PC)
+## Run on Windows (GitHub Actions, run 46190346783, 2026-11-28)
+Machine: GitHub-hosted runner `windows-2025` — **Windows Server 2025, build 26100** (same code base as Windows 11 24H2), MSVC toolchain, non-interactive session. This is the first execution of FRISTY's Windows code.
+
+| Check | Result |
+|---|---|
+| Full MSVC build (core, fristy-win, watchdog, app) | ✅ |
+| `cargo test -p fristy-core` | ✅ 87/87 |
+| `cargo test -p fristy-win` (read-only Windows integration: version/capabilities, HKCU read, allowlist refuses unsafe write, monitors + metrics, window enumeration) | ✅ 5/5 |
+| Frontend tests on Windows | ✅ 25/25 |
+| NSIS installer with embedded offline WebView2 runtime | ✅ built (≈300 MB) |
+| `FristyOS.exe --self-test` | ✅ 0 failures — Windows detected (26100), Explorer taskbar found & visible, HKCU read, allowlist refusal, monitors, windows, CPU/RAM/GPU metrics, Start button and clock located via UI Automation, wallpaper API, 170 Start apps |
+
+Caveats: a server SKU in a CI session is not a Windows 11 desktop — visual results (taskbar effects, overlays, AppBars, hotkey, crash recovery) still need the manual plan on a real PC. The clock element found by UI Automation was 32 px wide, which may be a tray icon rather than the clock on client builds (BUGS #13).
+
+## Not yet tested on a Windows 11 desktop (must be run on a Windows 11 PC)
 - `cargo test -p fristy-win --target x86_64-pc-windows-msvc` (read-only integration tests)
 - `FristyOS.exe --self-test`
 - Installer install/uninstall, WebView2 present, watchdog started

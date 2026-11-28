@@ -14,3 +14,5 @@
 | 10 | Weather widget | Needs a store widget package with network permission. | open |
 | 11 | Notification center | Only FRISTY/ecosystem/phone notifications (other apps need MSIX packaging). | by Windows design |
 | 12 | Frontend bundle | 516 KB JS in one chunk (warning) — could be split per surface. | open |
+| 13 | Clock overlay | On the CI runner the UI Automation clock match was 32 px wide — may be a tray icon on some builds; verify on Windows 11 and refine the locator. | open |
+| 14 | Installer size | Official installer embeds the offline WebView2 runtime (~300 MB) to include all dependencies; a small variant (WebView2 already in Windows 11) is ~5 MB. | by request |
