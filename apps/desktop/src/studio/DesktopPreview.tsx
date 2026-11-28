@@ -9,7 +9,7 @@ import { Taskbar } from "../surfaces/Taskbar";
 import { WidgetFrame } from "../surfaces/Widgets";
 import { useStudio } from "./ctx";
 
-const SAMPLE: WindowInfo[] = [
+export const SAMPLE_WINDOWS: WindowInfo[] = [
   { hwnd: 1, title: "Documents — File Explorer", pid: 1, exe_path: null, exe_name: "explorer.exe", minimized: false, maximized: false, foreground: true, topmost: false, monitor: 0, flashing: false },
   { hwnd: 2, title: "Browser", pid: 2, exe_path: null, exe_name: "browser.exe", minimized: false, maximized: false, foreground: false, topmost: false, monitor: 0, flashing: false },
   { hwnd: 3, title: "Browser — second window", pid: 2, exe_path: null, exe_name: "browser.exe", minimized: true, maximized: false, foreground: false, topmost: false, monitor: 0, flashing: false },
@@ -50,14 +50,14 @@ export function DesktopPreview({ theme, showStart, height = 300 }: { theme?: The
           </div>
         ))}
         {t.island.enabled && <div className="absolute" style={{ left: W / 2 - t.island.expanded_width / 2 + (W * t.island.offset_percent) / 100, top: t.island.edge === "top" ? 8 + (tb.use_fristy_taskbar && tb.edge === "top" ? thick + mg : 0) : undefined, bottom: t.island.edge === "bottom" ? 70 : undefined, width: t.island.expanded_width }}><Island theme={t} preview /></div>}
-        {t.dock.enabled && <div className="absolute" style={{ left: 0, right: 0, bottom: t.dock.edge === "bottom" ? (tb.edge === "bottom" ? thick + mg * 2 + 8 : 8) : undefined, top: t.dock.edge === "top" ? 8 : undefined, height: t.dock.icon_size * (t.dock.magnification / 100) + 30 }}><Dock theme={t} windows={SAMPLE} apps={settings.dock_apps} preview /></div>}
+        {t.dock.enabled && <div className="absolute" style={{ left: 0, right: 0, bottom: t.dock.edge === "bottom" ? (tb.edge === "bottom" ? thick + mg * 2 + 8 : 8) : undefined, top: t.dock.edge === "top" ? 8 : undefined, height: t.dock.icon_size * (t.dock.magnification / 100) + 30 }}><Dock theme={t} windows={SAMPLE_WINDOWS} apps={settings.dock_apps} preview /></div>}
         {start && (
           <div className="absolute" style={{ left: tb.alignment === "left" ? 12 : W / 2 - t.start_menu.width / 2, bottom: tb.edge === "bottom" ? thick + mg * 2 + 12 : undefined, top: tb.edge === "top" ? thick + mg * 2 + 12 : undefined, width: t.start_menu.width, height: Math.min(t.start_menu.height, H - thick - 40) }}>
             <StartMenu theme={t} settings={settings} preview />
           </div>
         )}
         <div className="absolute" style={tb.use_fristy_taskbar ? bar : nativeBar} onClickCapture={(e) => { if ((e.target as HTMLElement).closest("[aria-label=Start]")) { e.stopPropagation(); setStart((s) => !s); } }}>
-          {tb.use_fristy_taskbar ? <Taskbar theme={t} windows={SAMPLE} pinned={[]} preview /> : (
+          {tb.use_fristy_taskbar ? <Taskbar theme={t} windows={SAMPLE_WINDOWS} pinned={[]} preview /> : (
             <div className="h-full w-full flex items-center justify-center gap-2 text-white/70 text-[15px]" style={{ background: t.palette.dark_mode ? "#202020e6" : "#f3f3f3e6", color: t.palette.dark_mode ? "#fff" : "#000" }}>
               Windows taskbar (native) — {t.native.taskbar_alignment ?? "unchanged"} alignment{t.native.accent_on_taskbar ? ", accent colour" : ""}
             </div>

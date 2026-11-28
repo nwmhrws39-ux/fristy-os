@@ -25,3 +25,4 @@ pub mod context_menu;
 pub mod ecosystem;
 pub mod hotkey;
 pub mod platform;
+pub mod dialog;

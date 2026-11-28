@@ -76,7 +76,9 @@ pub fn is_safe_asset_path(s: &str, exts: &[&str]) -> bool {
         return true; // empty = "no sound"/"default cursor"
     }
     let l = s.to_ascii_lowercase();
-    let roots = [r"%systemroot%\cursors\", r"c:\windows\cursors\", r"%systemroot%\media\", r"c:\windows\media\"];
+    // Windows' own cursor/media folders, plus the folder where Windows 11
+    // stores its generated coloured/resized accessibility cursors.
+    let roots = [r"%systemroot%\cursors\", r"c:\windows\cursors\", r"%systemroot%\media\", r"c:\windows\media\", r"%localappdata%\microsoft\windows\cursors\"];
     let in_lib = l.contains(r"\appdata\local\fristy\library\") && l.len() > 3 && l.as_bytes()[1] == b':';
     (roots.iter().any(|r| l.starts_with(r)) || in_lib)
         && exts.iter().any(|e| l.ends_with(e))

@@ -146,9 +146,15 @@ pub fn delete_menu_verb(verb_key: &str) -> Result<(), PlatformError> {
     Ok(())
 }
 
-/// List subkey names (read-only), e.g. installed cursor/sound schemes.
+/// List value names (read-only), e.g. installed cursor schemes.
 pub fn list_value_names_hkcu(key: &str) -> Result<Vec<String>, PlatformError> {
-    let Some(k) = open(HKEY_CURRENT_USER, key, KEY_READ)? else { return Ok(vec![]) };
+    list_value_names(HKEY_CURRENT_USER, key)
+}
+pub fn list_value_names_hklm(key: &str) -> Result<Vec<String>, PlatformError> {
+    list_value_names(HKEY_LOCAL_MACHINE, key)
+}
+fn list_value_names(root: HKEY, key: &str) -> Result<Vec<String>, PlatformError> {
+    let Some(k) = open(root, key, KEY_READ)? else { return Ok(vec![]) };
     let mut out = Vec::new();
     for i in 0.. {
         let mut buf = [0u16; 256];

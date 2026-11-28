@@ -15,6 +15,7 @@ fn base(id: &str, name: &str, desc: &str) -> Theme {
         author: "FRISTY".into(),
         description: desc.into(),
         wallpaper: Some(format!("fristy://builtin/wallpapers/{id}")),
+        native: crate::theme::NativeSettings { wallpaper: Some(format!("fristy://builtin/wallpapers/{id}")), ..Default::default() },
         ..Theme::default()
     }
 }

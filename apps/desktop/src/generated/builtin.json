@@ -608,7 +608,7 @@
         "taskbar_alignment": null,
         "taskbar_auto_hide": null,
         "transparency_effects": null,
-        "wallpaper": null
+        "wallpaper": "fristy://builtin/wallpapers/fristy-purple"
       },
       "palette": {
         "accent": "#A855F7",
@@ -796,7 +796,7 @@
         "taskbar_alignment": null,
         "taskbar_auto_hide": null,
         "transparency_effects": null,
-        "wallpaper": null
+        "wallpaper": "fristy://builtin/wallpapers/cyberpunk"
       },
       "palette": {
         "accent": "#05D9E8",
@@ -984,7 +984,7 @@
         "taskbar_alignment": null,
         "taskbar_auto_hide": null,
         "transparency_effects": null,
-        "wallpaper": null
+        "wallpaper": "fristy://builtin/wallpapers/amoled-black"
       },
       "palette": {
         "accent": "#22D3EE",
@@ -1172,7 +1172,7 @@
         "taskbar_alignment": null,
         "taskbar_auto_hide": null,
         "transparency_effects": null,
-        "wallpaper": null
+        "wallpaper": "fristy://builtin/wallpapers/minimal-white"
       },
       "palette": {
         "accent": "#2563EB",
@@ -1360,7 +1360,7 @@
         "taskbar_alignment": null,
         "taskbar_auto_hide": null,
         "transparency_effects": true,
-        "wallpaper": null
+        "wallpaper": "fristy://builtin/wallpapers/glass"
       },
       "palette": {
         "accent": "#F472B6",
@@ -1548,7 +1548,7 @@
         "taskbar_alignment": null,
         "taskbar_auto_hide": null,
         "transparency_effects": null,
-        "wallpaper": null
+        "wallpaper": "fristy://builtin/wallpapers/neon-blue"
       },
       "palette": {
         "accent": "#22D3EE",
@@ -1735,7 +1735,7 @@
         "taskbar_alignment": null,
         "taskbar_auto_hide": null,
         "transparency_effects": null,
-        "wallpaper": null
+        "wallpaper": "fristy://builtin/wallpapers/gaming"
       },
       "palette": {
         "accent": "#FACC15",
@@ -1923,7 +1923,7 @@
         "taskbar_alignment": null,
         "taskbar_auto_hide": null,
         "transparency_effects": null,
-        "wallpaper": null
+        "wallpaper": "fristy://builtin/wallpapers/retro-windows"
       },
       "palette": {
         "accent": "#C0C0C0",
@@ -2111,7 +2111,7 @@
         "taskbar_alignment": null,
         "taskbar_auto_hide": true,
         "transparency_effects": null,
-        "wallpaper": null
+        "wallpaper": "fristy://builtin/wallpapers/mac-inspired"
       },
       "palette": {
         "accent": "#FF9F0A",
@@ -2299,7 +2299,7 @@
         "taskbar_alignment": null,
         "taskbar_auto_hide": null,
         "transparency_effects": null,
-        "wallpaper": null
+        "wallpaper": "fristy://builtin/wallpapers/futuristic"
       },
       "palette": {
         "accent": "#F0ABFC",
@@ -2487,7 +2487,7 @@
         "taskbar_alignment": null,
         "taskbar_auto_hide": null,
         "transparency_effects": true,
-        "wallpaper": null
+        "wallpaper": "fristy://builtin/wallpapers/transparent"
       },
       "palette": {
         "accent": "#38BDF8",
@@ -2675,7 +2675,7 @@
         "taskbar_alignment": null,
         "taskbar_auto_hide": null,
         "transparency_effects": null,
-        "wallpaper": null
+        "wallpaper": "fristy://builtin/wallpapers/midnight"
       },
       "palette": {
         "accent": "#38BDF8",
@@ -2863,7 +2863,7 @@
         "taskbar_alignment": "left",
         "taskbar_auto_hide": null,
         "transparency_effects": null,
-        "wallpaper": null
+        "wallpaper": "fristy://builtin/wallpapers/clean-professional"
       },
       "palette": {
         "accent": "#0EA5E9",
@@ -3048,7 +3048,7 @@
         "taskbar_alignment": null,
         "taskbar_auto_hide": null,
         "transparency_effects": null,
-        "wallpaper": null
+        "wallpaper": "fristy://builtin/wallpapers/rgb-gaming"
       },
       "palette": {
         "accent": "#80FF00",
@@ -3236,7 +3236,7 @@
         "taskbar_alignment": null,
         "taskbar_auto_hide": null,
         "transparency_effects": null,
-        "wallpaper": null
+        "wallpaper": "fristy://builtin/wallpapers/custom"
       },
       "palette": {
         "accent": "#A855F7",
@@ -3441,7 +3441,7 @@
           "taskbar_alignment": null,
           "taskbar_auto_hide": null,
           "transparency_effects": null,
-          "wallpaper": null
+          "wallpaper": "fristy://builtin/wallpapers/gaming"
         },
         "palette": {
           "accent": "#FACC15",
@@ -3645,7 +3645,7 @@
           "taskbar_alignment": null,
           "taskbar_auto_hide": null,
           "transparency_effects": null,
-          "wallpaper": null
+          "wallpaper": "fristy://builtin/wallpapers/midnight"
         },
         "palette": {
           "accent": "#38BDF8",
@@ -3866,7 +3866,7 @@
           "taskbar_alignment": null,
           "taskbar_auto_hide": null,
           "transparency_effects": null,
-          "wallpaper": null
+          "wallpaper": "fristy://builtin/wallpapers/minimal-white"
         },
         "palette": {
           "accent": "#2563EB",
@@ -4070,7 +4070,7 @@
           "taskbar_alignment": "left",
           "taskbar_auto_hide": null,
           "transparency_effects": null,
-          "wallpaper": null
+          "wallpaper": "fristy://builtin/wallpapers/clean-professional"
         },
         "palette": {
           "accent": "#0EA5E9",
@@ -4274,7 +4274,7 @@
           "taskbar_alignment": null,
           "taskbar_auto_hide": null,
           "transparency_effects": null,
-          "wallpaper": null
+          "wallpaper": "fristy://builtin/wallpapers/neon-blue"
         },
         "palette": {
           "accent": "#22D3EE",
@@ -4478,7 +4478,7 @@
           "taskbar_alignment": null,
           "taskbar_auto_hide": null,
           "transparency_effects": null,
-          "wallpaper": null
+          "wallpaper": "fristy://builtin/wallpapers/amoled-black"
         },
         "palette": {
           "accent": "#22D3EE",
@@ -4682,7 +4682,7 @@
           "taskbar_alignment": null,
           "taskbar_auto_hide": null,
           "transparency_effects": true,
-          "wallpaper": null
+          "wallpaper": "fristy://builtin/wallpapers/transparent"
         },
         "palette": {
           "accent": "#38BDF8",

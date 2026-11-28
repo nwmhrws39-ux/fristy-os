@@ -4,6 +4,7 @@
 
 mod cli;
 mod commands;
+mod extras;
 mod remote_server;
 mod runtime;
 mod state;
@@ -149,6 +150,9 @@ fn main() {
             commands::run_staged_installer, commands::ecosystem, commands::ecosystem_launch, commands::remote_info, commands::remote_enable,
             commands::remote_pair, commands::remote_revoke, commands::update_action, commands::set_safe_mode, commands::emergency_restore,
             commands::resource_usage,
+            extras::pick_file, extras::cursor_schemes, extras::apply_cursor_scheme, extras::cursor_size, extras::set_cursor_size, extras::restore_cursors,
+            extras::sound_events, extras::set_event_sound, extras::play_sound, extras::wallpaper_library, extras::import_wallpaper, extras::wallpaper_url,
+            extras::legal_doc,
         ])
         .setup(move |app| {
             let h = app.handle().clone();
@@ -179,6 +183,7 @@ fn main() {
                 })
                 .build(app)?;
 
+            extras::install_builtin_wallpapers(&h);
             runtime::spawn_all(&h);
             // show-request from a second instance
             {

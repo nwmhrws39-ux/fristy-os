@@ -14,7 +14,7 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 fristy-core = { path = "../../../crates/fristy-core" }
 fristy-win = { path = "../../../crates/fristy-win" }
-tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri = { version = "2", features = ["tray-icon", "image-png", "protocol-asset"] }
 serde.workspace = true
 serde_json.workspace = true
 log.workspace = true

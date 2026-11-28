@@ -6,21 +6,33 @@ import { contrast } from "../../lib/theme";
 import type { IslandModule, StartSection, Theme, WidgetInstance, WidgetKind } from "../../lib/types";
 import { WIDGET_CATALOG, WidgetFrame } from "../../surfaces/Widgets";
 import { useStudio } from "../ctx";
-import { DesktopPreview } from "../DesktopPreview";
+import { DesktopPreview, SAMPLE_WINDOWS } from "../DesktopPreview";
+import { Taskbar } from "../../surfaces/Taskbar";
 import { SurfaceEditor } from "../SurfaceEditor";
 
-const Preview = ({ start }: { start?: boolean }) => (
-  <div className="sticky top-0 z-10 -mx-1 mb-4 bg-ink-900/95 pb-3 pt-1 backdrop-blur">
-    <DesktopPreview showStart={start} height={260} />
-  </div>
-);
+const Preview = ({ start, actualTaskbar }: { start?: boolean; actualTaskbar?: boolean }) => {
+  const { draft } = useStudio();
+  const t = draft.taskbar;
+  const vertical = t.edge === "left" || t.edge === "right";
+  return (
+    <div className="sticky top-0 z-10 -mx-1 mb-4 bg-ink-900/95 pb-3 pt-1 backdrop-blur">
+      <DesktopPreview showStart={start} height={actualTaskbar ? 250 : 330} />
+      {actualTaskbar && t.use_fristy_taskbar && (
+        <div className="mt-3 rounded-xl p-3" style={{ background: `linear-gradient(135deg, ${draft.palette.primary}55, ${draft.palette.background})` }}>
+          <div className="text-[10px] text-ink-300 mb-1.5">Actual size</div>
+          <div style={vertical ? { width: t.height, height: 360 } : { height: t.height, width: "100%" }}><Taskbar theme={{ ...draft, taskbar: { ...t, style: t.style === "full_width" ? "full_width" : t.style } }} windows={SAMPLE_WINDOWS} pinned={[]} preview /></div>
+        </div>
+      )}
+    </div>
+  );
+};
 
 export function TaskbarPage() {
   const { draft, set, settings, saveSettings } = useStudio();
   const t = draft.taskbar;
   return (
     <div>
-      <Preview />
+      <Preview actualTaskbar />
       <Section title="Which taskbar?" desc="Windows' own taskbar supports only a few settings. The FRISTY taskbar is an independent window that adds every option below. The Windows taskbar is never removed or modified on disk.">
         <Toggle label="Use the FRISTY taskbar" checked={t.use_fristy_taskbar} onChange={(v) => set("taskbar.use_fristy_taskbar", v)} hint="Supports top/side positions, any colour, blur, floating & segmented styles" />
         {t.use_fristy_taskbar && (
