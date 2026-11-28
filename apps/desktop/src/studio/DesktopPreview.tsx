@@ -56,15 +56,11 @@ export function DesktopPreview({ theme, showStart, height = 300 }: { theme?: The
             <StartMenu theme={t} settings={settings} preview />
           </div>
         )}
-        <div className="absolute" style={tb.use_fristy_taskbar ? bar : nativeBar} onClickCapture={(e) => { if ((e.target as HTMLElement).closest("[aria-label=Start]")) { e.stopPropagation(); setStart((s) => !s); } }}>
-          {tb.use_fristy_taskbar ? <Taskbar theme={t} windows={SAMPLE_WINDOWS} pinned={[]} preview /> : (
-            <div className="h-full w-full flex items-center justify-center gap-2 text-white/70 text-[15px]" style={{ background: t.palette.dark_mode ? "#202020e6" : "#f3f3f3e6", color: t.palette.dark_mode ? "#fff" : "#000" }}>
-              Windows taskbar (native) — {t.native.taskbar_alignment ?? "unchanged"} alignment{t.native.accent_on_taskbar ? ", accent colour" : ""}
-            </div>
-          )}
+        <div className="absolute" style={tb.use_fristy_taskbar ? bar : { ...nativeBar, ...(tb.style !== "full_width" ? { left: (W - (W * tb.width_percent) / 100) / 2 + tb.margin, width: (W * tb.width_percent) / 100 - 2 * tb.margin, bottom: tb.margin, height: 48 - tb.margin } : {}) }} onClickCapture={(e) => { if ((e.target as HTMLElement).closest("[aria-label=Start]")) { e.stopPropagation(); setStart((s) => !s); } }}>
+          <Taskbar theme={t} windows={SAMPLE_WINDOWS} pinned={[]} preview />
         </div>
       </div>
-      <div className="absolute top-2 right-2 rounded-md bg-black/60 px-2 py-0.5 text-[10px] text-white/80">Live preview · sample windows</div>
+      <div className="absolute top-2 right-2 rounded-md bg-black/60 px-2 py-0.5 text-[10px] text-white/80">Live preview · {tb.use_fristy_taskbar ? "FRISTY taskbar" : "Windows taskbar (simulated)"} · sample windows</div>
     </div>
   );
 }

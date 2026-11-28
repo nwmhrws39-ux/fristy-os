@@ -142,7 +142,8 @@ pub fn detect(version: WindowsVersion, is_64bit: bool) -> Capabilities {
         (NativeTaskbarTopOrSide, uns("Windows 11 does not support moving its taskbar; the FRISTY taskbar provides top and side positions")),
         (
             NativeTaskbarCustomColor,
-            uns("Windows only tints its taskbar with the accent colour; arbitrary colours, gradients and blur require the FRISTY taskbar"),
+            unofficial("Colour, opacity, blur and acrylic are applied to the Windows taskbar through window composition (see NativeTaskbarComposition); gradients need the FRISTY taskbar"),
+        ),
         ),
         (NativeTaskbarSize, uns("Windows 11 removed taskbar size settings; the FRISTY taskbar supports 24–96 px")),
         (

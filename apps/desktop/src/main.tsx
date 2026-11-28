@@ -11,6 +11,7 @@ import { LiveWallpaper, NotificationCenter, QuickSettings, Switcher } from "./su
 import { StartMenu } from "./surfaces/StartMenu";
 import { Taskbar } from "./surfaces/Taskbar";
 import { WidgetSurface } from "./surfaces/Widgets";
+import { ClockOverlay, StartButtonOverlay } from "./surfaces/Overlays";
 import { StudioProvider } from "./studio/ctx";
 import { Studio } from "./studio/Studio";
 
@@ -45,6 +46,8 @@ function SurfaceHost({ label, boot }: { label: string; boot: Boot }) {
   else if (label === "notifications") node = <NotificationCenter theme={theme} />;
   else if (label === "switcher") node = <Switcher theme={theme} windows={windows} />;
   else if (label.startsWith("widget-")) node = <WidgetSurface theme={theme} id={label.slice(7)} />;
+  else if (label === "startbtn") node = <StartButtonOverlay theme={theme} animations={anims} />;
+  else if (label === "clockov") node = <ClockOverlay theme={theme} />;
   else if (label === "wallpaper") node = <WallpaperHost theme={theme} paused={budget ? !budget.wallpaper_running : false} />;
   return <div className="h-full w-full" style={{ ...themeVars(theme), color: theme.palette.foreground }}>{node}</div>;
 }

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Badge, Button, ColorInput, Row, Section, Segmented, Select, Slider, Toggle } from "../../components/controls";
 import { api } from "../../lib/api";
 import { contrast } from "../../lib/theme";
-import type { IslandModule, StartSection, Theme, WidgetInstance, WidgetKind } from "../../lib/types";
+import type { IslandModule, NativeSupport, OptionSupport, StartSection, Theme, WidgetInstance, WidgetKind } from "../../lib/types";
 import { WIDGET_CATALOG, WidgetFrame } from "../../surfaces/Widgets";
 import { useStudio } from "../ctx";
 import { DesktopPreview, SAMPLE_WINDOWS } from "../DesktopPreview";
@@ -27,60 +27,166 @@ const Preview = ({ start, actualTaskbar }: { start?: boolean; actualTaskbar?: bo
   );
 };
 
+type Opt = "transparency" | "opacity" | "blur" | "acrylic" | "color" | "gradient" | "rounded_corners" | "floating" | "width" | "height" | "icon_size" | "icon_spacing" | "alignment" | "auto_hide" | "start_button" | "clock" | "position" | "indicators";
+
+/** Badge telling where an option works on this Windows build. */
+function Where({ o, native, support }: { o: Opt; native: boolean; support: Map<string, OptionSupport> }) {
+  if (!native) return <Badge tone="brand">FRISTY taskbar</Badge>;
+  const s = support.get(o);
+  if (!s) return null;
+  const tip = "caveat" in s ? s.caveat : "reason" in s ? s.reason : s.mechanism;
+  if (s.how === "native") return <span title={tip}><Badge tone="ok">Windows taskbar</Badge></span>;
+  if (s.how === "partial") return <span title={tip}><Badge tone="warn">Windows taskbar · partial</Badge></span>;
+  if (s.how === "needs_explorer_restart") return <span title={tip}><Badge tone="warn">Windows · after Explorer restart</Badge></span>;
+  return <span title={tip}><Badge tone="brand">via {s.alternative}</Badge></span>;
+}
+
 export function TaskbarPage() {
-  const { draft, set, settings, saveSettings } = useStudio();
+  const { draft, set, settings, saveSettings, toast, apply, dirty, resetDraft, replaceDraft } = useStudio();
   const t = draft.taskbar;
+  const native = !t.use_fristy_taskbar;
+  const [sup, setSup] = useState<NativeSupport | null>(null);
+  const [live, setLive] = useState(false);
+  const support = new Map((sup?.options ?? []).map(([k, v]) => [k, v] as [string, OptionSupport]));
+  useEffect(() => { api.nativeSupport().then(setSup).catch(() => {}); }, []);
+  // live preview on the real Windows taskbar, debounced
+  useEffect(() => {
+    if (!live || !native) return;
+    const h = setTimeout(() => api.nativePreview(t).catch((e) => { toast(String(e), "bad"); setLive(false); }), 120);
+    return () => clearTimeout(h);
+  }, [live, native, JSON.stringify(t)]);
+  useEffect(() => () => { api.nativePreviewEnd().catch(() => {}); }, []);
+  const stopLive = () => { setLive(false); api.nativePreviewEnd().catch(() => {}); };
+  const W = (o: Opt) => <Where o={o} native={native} support={support} />;
+  const allowNative = settings.plan.allow_native_taskbar_effect;
+  const unsupportedHere = native ? (sup?.options ?? []).filter(([, v]) => v.how === "alternative") : [];
   return (
     <div>
       <Preview actualTaskbar />
-      <Section title="Which taskbar?" desc="Windows' own taskbar supports only a few settings. The FRISTY taskbar is an independent window that adds every option below. The Windows taskbar is never removed or modified on disk.">
-        <Toggle label="Use the FRISTY taskbar" checked={t.use_fristy_taskbar} onChange={(v) => set("taskbar.use_fristy_taskbar", v)} hint="Supports top/side positions, any colour, blur, floating & segmented styles" />
-        {t.use_fristy_taskbar && (
+      <Section title="What to customize" desc={sup ? `Detected ${sup.windows} (build ${sup.build}). FRISTY changes the real Windows taskbar wherever this build allows, and offers FRISTY's own taskbar or overlays for everything else.` : undefined}
+        right={<div className="flex gap-2">
+          <Button variant="ghost" small onClick={async () => { stopLive(); try { replaceDraft(await api.resetWindowsTaskbar()); toast("Windows taskbar reset to its original look", "ok"); } catch (e) { toast(String(e), "bad"); } }}>Reset taskbar</Button>
+          {dirty && <Button variant="ghost" small onClick={() => { stopLive(); resetDraft(); }}>Discard</Button>}
+          <Button small onClick={async () => { const ok = await apply(); if (ok) setLive(false); }} disabled={!dirty}>Apply now</Button>
+        </div>}>
+        <Segmented label="Customize" value={native ? "windows" : "fristy"} options={[{ value: "windows", label: "Windows taskbar" }, { value: "fristy", label: "FRISTY taskbar" }]} onChange={(v) => { if (v === "fristy") stopLive(); set("taskbar.use_fristy_taskbar", v === "fristy"); }} />
+        {native ? (
+          <>
+            <Toggle label="Customize the Windows taskbar" checked={allowNative} onChange={(v) => { if (!v) stopLive(); saveSettings({ ...settings, plan: { ...settings.plan, allow_native_taskbar_effect: v } }); }}
+              hint="Applies colour, transparency and shape to the real taskbar from FRISTY's own process. No system files are changed and nothing is injected into Explorer; Reset, the emergency hotkey and the watchdog all restore Windows' look." />
+            <Toggle label="Live preview on my taskbar" checked={live} disabled={!allowNative} onChange={(v) => (v ? setLive(true) : stopLive())} hint="Shows changes on the real taskbar while you edit. Turning it off (or leaving this page) returns to the applied look." />
+          </>
+        ) : (
           <Toggle label="Hide the Windows taskbar while FRISTY's is running" checked={settings.plan.allow_hide_native_taskbar} onChange={(v) => saveSettings({ ...settings, plan: { ...settings.plan, allow_hide_native_taskbar: v } })}
             hint="Reversible: it is shown again on exit, on crash (watchdog) and with Ctrl+Alt+Shift+F12" />
         )}
+        {unsupportedHere.length > 0 && (
+          <details className="rounded-lg bg-ink-800 px-3 py-2 text-[12px]"><summary className="cursor-pointer text-ink-200">{unsupportedHere.length} options need an alternative on this Windows build</summary>
+            <ul className="mt-2 space-y-1 text-ink-300">{unsupportedHere.map(([k, v]) => <li key={k}><b className="text-ink-100">{k.replace(/_/g, " ")}</b>: {"reason" in v ? v.reason : ""} → {"alternative" in v ? v.alternative : ""}</li>)}</ul></details>
+        )}
       </Section>
-      <Section title="Windows taskbar (native settings)">
-        <Segmented label="Icon alignment" value={draft.native.taskbar_alignment ?? "center"} options={[{ value: "left", label: "Left" }, { value: "center", label: "Center" }]} onChange={(v) => set("native.taskbar_alignment", v)} />
-        <Toggle label="Automatically hide" checked={!!draft.native.taskbar_auto_hide} onChange={(v) => set("native.taskbar_auto_hide", v)} />
-        <Toggle label="Accent colour on Start and taskbar" checked={!!draft.native.accent_on_taskbar} onChange={(v) => set("native.accent_on_taskbar", v)} hint="Windows requires dark Windows mode for this" />
-        <Toggle label="Transparency effects" checked={draft.native.transparency_effects ?? true} onChange={(v) => set("native.transparency_effects", v)} />
+
+      <Section title="Background">
+        <Row label="Style">{W("acrylic")}</Row>
+        <Select label="Material" value={t.surface.material} options={[{ value: "transparent", label: "Transparent" }, { value: "blur", label: "Blur" }, { value: "acrylic", label: "Acrylic / glass" }, { value: "mica", label: "Mica-like acrylic" }, { value: "solid", label: "Solid colour" }, { value: "gradient", label: "Gradient" }]} onChange={(v) => set("taskbar.surface.material", v)} />
+        <Row label="Full transparency">{W("transparency")}<Button small variant="ghost" onClick={() => { set("taskbar.surface.material", "transparent"); set("taskbar.surface.opacity", 0); }}>Make fully transparent</Button></Row>
+        <Slider label="Opacity" value={t.surface.opacity} min={0} max={100} unit="%" onChange={(v) => set("taskbar.surface.opacity", v)} hint={native ? "Tint strength on the Windows taskbar" : undefined} />
+        {t.surface.material === "gradient" ? (
+          <>
+            <Row label="Gradient">{W("gradient")}</Row>
+            <ColorInput label="From" value={t.surface.gradient.from} onChange={(v) => set("taskbar.surface.gradient.from", v)} />
+            <ColorInput label="To" value={t.surface.gradient.to} onChange={(v) => set("taskbar.surface.gradient.to", v)} />
+            <Slider label="Angle" value={t.surface.gradient.angle} min={0} max={359} unit="°" onChange={(v) => set("taskbar.surface.gradient.angle", v)} />
+          </>
+        ) : (
+          <Row label="Colour">{W("color")}<input aria-label="Taskbar colour" type="color" value={t.surface.background.slice(0, 7)} onChange={(e) => set("taskbar.surface.background", e.target.value.toUpperCase())} className="h-7 w-9 rounded border border-ink-600 bg-transparent" /></Row>
+        )}
+        {!native && <Slider label="Blur" value={t.surface.blur} min={0} max={64} unit="px" onChange={(v) => set("taskbar.surface.blur", v)} />}
+        {!native && <><Slider label="Border" value={t.surface.border_width} min={0} max={8} unit="px" onChange={(v) => set("taskbar.surface.border_width", v)} /><Slider label="Shadow" value={t.surface.shadow} min={0} max={64} unit="px" onChange={(v) => set("taskbar.surface.shadow", v)} /><Slider label="Glow" value={t.surface.glow} min={0} max={64} unit="px" onChange={(v) => set("taskbar.surface.glow", v)} /></>}
       </Section>
-      {t.use_fristy_taskbar && (
-        <>
-          <Section title="Layout">
+
+      <Section title="Shape & size">
+        <Row label="Rounded corners">{W("rounded_corners")}</Row>
+        <Slider label="Corner radius" value={t.surface.corner_radius} min={0} max={32} unit="px" onChange={(v) => set("taskbar.surface.corner_radius", v)} />
+        <Row label="Floating taskbar">{W("floating")}<Toggle label="" checked={t.style !== "full_width"} onChange={(v) => set("taskbar.style", v ? "floating" : "full_width")} /></Row>
+        {t.style !== "full_width" && (<>
+          <Slider label="Distance from screen edge" value={t.margin} min={0} max={48} unit="px" onChange={(v) => set("taskbar.margin", v)} />
+          <Slider label="Width" value={t.width_percent} min={30} max={100} unit="%" onChange={(v) => set("taskbar.width_percent", v)} hint={native ? "Keep icons centred so they stay visible" : undefined} />
+          {!native && <Segmented label="Floating style" value={t.style} options={[{ value: "floating", label: "Floating" }, { value: "segmented", label: "Segmented" }, { value: "compact", label: "Compact" }]} onChange={(v) => set("taskbar.style", v)} />}
+        </>)}
+        <Row label="Taskbar height">{W("height")}</Row>
+        <Slider label="Height" value={t.height} min={24} max={96} unit="px" onChange={(v) => set("taskbar.height", v)} />
+        <Row label="Icon size">{W("icon_size")}</Row>
+        <Slider label="Icon size" value={t.icon_size} min={16} max={64} unit="px" onChange={(v) => set("taskbar.icon_size", v)} />
+        <Row label="Icon spacing">{W("icon_spacing")}</Row>
+        <Slider label="Icon spacing" value={t.icon_spacing} min={0} max={32} unit="px" onChange={(v) => set("taskbar.icon_spacing", v)} />
+        {native && support.get("height")?.how === "needs_explorer_restart" && <Row label="Size changes need Explorer to restart"><Button small variant="ghost" onClick={() => api.restartExplorer().then(() => toast("Explorer restarted", "ok")).catch((e) => toast(String(e), "bad"))}>Restart Explorer</Button></Row>}
+      </Section>
+
+      <Section title="Layout & behaviour">
+        {native ? (
+          <>
+            <Row label="Icon alignment">{W("alignment")}<Segmented label="" value={draft.native.taskbar_alignment ?? "center"} options={[{ value: "left", label: "Left" }, { value: "center", label: "Center" }]} onChange={(v) => { set("native.taskbar_alignment", v); set("taskbar.alignment", v); }} /></Row>
+            <Row label="Automatically hide">{W("auto_hide")}<Toggle label="" checked={!!draft.native.taskbar_auto_hide} onChange={(v) => set("native.taskbar_auto_hide", v)} /></Row>
+            <Toggle label="Accent colour on Start and taskbar" checked={!!draft.native.accent_on_taskbar} onChange={(v) => set("native.accent_on_taskbar", v)} hint="Windows setting; needs dark Windows mode" />
+            <Toggle label="Transparency effects (Windows)" checked={draft.native.transparency_effects ?? true} onChange={(v) => set("native.transparency_effects", v)} />
+            <Row label="Top or side position">{W("position")}</Row>
+          </>
+        ) : (
+          <>
             <Segmented label="Position" value={t.edge} options={[{ value: "bottom", label: "Bottom" }, { value: "top", label: "Top" }, { value: "left", label: "Left" }, { value: "right", label: "Right" }]} onChange={(v) => set("taskbar.edge", v)} />
-            <Segmented label="Style" value={t.style} options={[{ value: "full_width", label: "Full width" }, { value: "floating", label: "Floating" }, { value: "segmented", label: "Segmented" }, { value: "compact", label: "Compact" }]} onChange={(v) => set("taskbar.style", v)} />
             <Segmented label="Icon alignment" value={t.alignment} options={[{ value: "left", label: "Left" }, { value: "center", label: "Center" }, { value: "right", label: "Right" }]} onChange={(v) => set("taskbar.alignment", v)} />
-            <Slider label="Height (thickness)" value={t.height} min={24} max={96} unit="px" onChange={(v) => set("taskbar.height", v)} />
-            {t.style !== "full_width" && <Slider label="Width" value={t.width_percent} min={30} max={100} unit="%" onChange={(v) => set("taskbar.width_percent", v)} />}
-            {t.style !== "full_width" && <Slider label="Distance from edge" value={t.margin} min={0} max={48} unit="px" onChange={(v) => set("taskbar.margin", v)} />}
-            <Slider label="Icon size" value={t.icon_size} min={16} max={64} unit="px" onChange={(v) => set("taskbar.icon_size", v)} />
-            <Slider label="Icon spacing" value={t.icon_spacing} min={0} max={32} unit="px" onChange={(v) => set("taskbar.icon_spacing", v)} />
             <Toggle label="Automatically hide" checked={t.auto_hide} onChange={(v) => set("taskbar.auto_hide", v)} hint="When off, FRISTY reserves the screen edge so maximised windows don't cover the bar" />
             <Toggle label="Show on all monitors" checked={t.show_on_all_monitors} onChange={(v) => set("taskbar.show_on_all_monitors", v)} />
-          </Section>
-          <SurfaceEditor path="taskbar.surface" />
-          <Section title="Buttons & animations">
             <Select label="Hover animation" value={t.hover_animation} options={["none", "lift", "scale", "glow", "bounce"].map((v) => ({ value: v as any, label: v }))} onChange={(v) => set("taskbar.hover_animation", v)} />
             <Select label="App opening animation" value={t.open_animation} options={["none", "pop", "bounce", "fade"].map((v) => ({ value: v as any, label: v }))} onChange={(v) => set("taskbar.open_animation", v)} />
             <Select label="Running indicator" value={t.indicator} options={["none", "dot", "line", "pill"].map((v) => ({ value: v as any, label: v }))} onChange={(v) => set("taskbar.indicator", v)} />
-            <ColorInput label="Indicator colour" value={t.indicator_color ?? draft.palette.accent} onChange={(v) => set("taskbar.indicator_color", v)} allowAlpha={false} />
             <Toggle label="Window count badges" checked={t.show_badges} onChange={(v) => set("taskbar.show_badges", v)} />
             <Toggle label="Group windows of the same app" checked={t.group_windows} onChange={(v) => set("taskbar.group_windows", v)} />
             <Toggle label="Show labels" checked={t.show_labels} onChange={(v) => set("taskbar.show_labels", v)} />
-          </Section>
-          <Section title="Clock & system tray">
-            <Toggle label="Show system tray" checked={t.show_tray} onChange={(v) => set("taskbar.show_tray", v)} />
-            <Slider label="Tray icon size" value={t.tray_icon_size} min={12} max={32} unit="px" onChange={(v) => set("taskbar.tray_icon_size", v)} />
-            <Toggle label="24-hour clock" checked={t.clock.twenty_four_hour} onChange={(v) => set("taskbar.clock.twenty_four_hour", v)} />
-            <Toggle label="Show seconds" checked={t.clock.show_seconds} onChange={(v) => set("taskbar.clock.show_seconds", v)} />
-            <Toggle label="Show date" checked={t.clock.show_date} onChange={(v) => set("taskbar.clock.show_date", v)} />
-            <Slider label="Clock font size" value={t.clock.font_size} min={8} max={32} unit="px" onChange={(v) => set("taskbar.clock.font_size", v)} />
-          </Section>
-        </>
-      )}
+          </>
+        )}
+      </Section>
+
+      <Section title="Start button" desc={native ? "The Windows Start button is drawn inside Explorer. FRISTY places its own button exactly over it (found with UI Automation); clicking it opens the FRISTY Start menu if enabled, otherwise the Windows Start menu." : undefined}>
+        <Row label="Custom Start button">{W("start_button")}<Toggle label="" checked={t.start_button_icon != null} onChange={(v) => set("taskbar.start_button_icon", v ? "fristy://builtin/start/orb" : null)} /></Row>
+        {t.start_button_icon != null && <Select label="Button style" value={t.start_button_icon} options={[{ value: "fristy://builtin/start/orb", label: "FRISTY orb" }, { value: "fristy://builtin/start/tiles", label: "Tiles" }, { value: "fristy://builtin/start/logo", label: "FRISTY logo" }]} onChange={(v) => set("taskbar.start_button_icon", v)} />}
+      </Section>
+
+      <Section title="Clock" desc={native ? "Shown as a FRISTY clock placed over the Windows clock." : undefined}>
+        <Row label="Custom clock">{W("clock")}</Row>
+        <Toggle label="24-hour clock" checked={t.clock.twenty_four_hour} onChange={(v) => set("taskbar.clock.twenty_four_hour", v)} />
+        <Toggle label="Show seconds" checked={t.clock.show_seconds} onChange={(v) => set("taskbar.clock.show_seconds", v)} />
+        <Toggle label="Show date" checked={t.clock.show_date} onChange={(v) => set("taskbar.clock.show_date", v)} />
+        <Slider label="Font size" value={t.clock.font_size} min={8} max={32} unit="px" onChange={(v) => set("taskbar.clock.font_size", v)} />
+        <ColorInput label="Clock colour" value={t.clock.color ?? draft.palette.foreground} onChange={(v) => set("taskbar.clock.color", v)} allowAlpha={false} />
+        {!native && <><Toggle label="Show system tray" checked={t.show_tray} onChange={(v) => set("taskbar.show_tray", v)} /><Slider label="Tray icon size" value={t.tray_icon_size} min={12} max={32} unit="px" onChange={(v) => set("taskbar.tray_icon_size", v)} /></>}
+      </Section>
+
+      <AutoThemeSection />
     </div>
+  );
+}
+
+function AutoThemeSection() {
+  const { settings, saveSettings } = useStudio();
+  const [presets, setPresets] = useState<Theme[]>([]);
+  useEffect(() => { api.presets().then(setPresets).catch(() => {}); }, []);
+  const a = settings.auto_theme;
+  const upd = (p: Partial<typeof a>) => saveSettings({ ...settings, auto_theme: { ...a, ...p } });
+  const hm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+  const pm = (s: string) => { const [h, m] = s.split(":").map(Number); return (h || 0) * 60 + (m || 0); };
+  const opts = presets.map((p) => ({ value: p.id, label: p.name }));
+  return (
+    <Section title="Automatic theme switching" desc="Switch the whole design (including the taskbar) between a light and a dark theme automatically.">
+      <Toggle label="Switch automatically" checked={a.enabled} onChange={(v) => upd({ enabled: v })} />
+      {a.enabled && (<>
+        <Segmented label="When" value={a.follow_windows ? "windows" : "schedule"} options={[{ value: "windows", label: "Follow Windows light/dark" }, { value: "schedule", label: "On a schedule" }]} onChange={(v) => upd({ follow_windows: v === "windows" })} />
+        {!a.follow_windows && <Row label="Light from / dark from"><input type="time" value={hm(a.light_at_min)} onChange={(e) => upd({ light_at_min: pm(e.target.value) })} className="rounded bg-ink-700 px-1 text-xs" /><input type="time" value={hm(a.dark_at_min)} onChange={(e) => upd({ dark_at_min: pm(e.target.value) })} className="rounded bg-ink-700 px-1 text-xs" /></Row>}
+        {opts.length > 0 && <Select label="Light theme" value={a.light_theme} options={opts} onChange={(v) => upd({ light_theme: v })} />}
+        {opts.length > 0 && <Select label="Dark theme" value={a.dark_theme} options={opts} onChange={(v) => upd({ dark_theme: v })} />}
+      </>)}
+    </Section>
   );
 }
 

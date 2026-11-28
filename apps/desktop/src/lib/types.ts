@@ -43,6 +43,7 @@ export interface NativeSettings {
   apps_dark_mode: boolean | null; system_dark_mode: boolean | null; transparency_effects: boolean | null; accent_color: string | null;
   accent_on_taskbar: boolean | null; accent_on_title_bars: boolean | null; taskbar_alignment: Alignment | null; taskbar_auto_hide: boolean | null;
   wallpaper: string | null; cursor_scheme: string | null; sound_scheme: string | null;
+  taskbar_effect: { mode: "normal" | "clear" | "blur" | "acrylic" | "opaque"; color: string } | null;
 }
 export interface Theme {
   schema: number; id: string; name: string; author: string; description: string; palette: Palette; typography: Typography; motion: Motion;
@@ -64,7 +65,14 @@ export interface Validated { theme: Theme; issues: Issue[]; lint: Issue[]; plan:
 export type Support = { kind: "native" } | { kind: "fristy_component" } | { kind: "unofficial"; note: string } | { kind: "unsupported"; reason: string };
 export interface Capabilities { version: { major: number; minor: number; build: number; ubr: number }; is_64bit: boolean; entries: { feature: string; support: Support }[] }
 
-export interface PlanOptions { allow_hide_native_taskbar: boolean; allow_live_wallpaper_layer: boolean }
+export interface PlanOptions { allow_hide_native_taskbar: boolean; allow_live_wallpaper_layer: boolean; allow_native_taskbar_effect: boolean }
+export interface AutoTheme { enabled: boolean; follow_windows: boolean; light_theme: string; dark_theme: string; light_at_min: number; dark_at_min: number }
+export type OptionSupport =
+  | { how: "native"; mechanism: string }
+  | { how: "partial"; mechanism: string; caveat: string }
+  | { how: "needs_explorer_restart"; mechanism: string }
+  | { how: "alternative"; alternative: string; reason: string };
+export interface NativeSupport { build: number; windows: string; options: [string, OptionSupport][] }
 export interface GamingSettings { pause_wallpaper_in_fullscreen: boolean; pause_animations_in_fullscreen: boolean; hide_widgets_in_fullscreen: boolean; low_memory_mode: boolean; low_power_mode: boolean; battery_saver_threshold: number; game_exes: string[] }
 export type MenuTarget = "files" | "folders" | "background";
 export interface MenuAction { id: string; label: string; targets: MenuTarget[]; kind: { type: string; [k: string]: unknown }; icon: string | null; enabled: boolean }
@@ -74,7 +82,7 @@ export interface Settings {
   language: "en" | "he"; plan: PlanOptions; gaming: GamingSettings; autostart: boolean; store_host: string | null;
   trust: { publishers: Record<string, string> }; remote_port: number; context_menu: MenuAction[]; rules: Rule[]; active_profile: string | null;
   dnd: DndProfile[]; playlists: unknown[]; monitors: unknown[]; live_wallpaper: string | null; pointer_trails: number; click_visualizer: boolean;
-  cursor_highlight: boolean; switcher_hotkey: boolean; pinned_apps: string[]; dock_apps: string[]; start_pins: string[]; ai_provider: "offline" | "fristy_ai"; analytics: boolean;
+  cursor_highlight: boolean; switcher_hotkey: boolean; pinned_apps: string[]; dock_apps: string[]; start_pins: string[]; auto_theme: AutoTheme; ai_provider: "offline" | "fristy_ai"; analytics: boolean;
   last_catalog_generated_at: number;
 }
 export interface Boot {

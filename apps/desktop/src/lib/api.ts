@@ -30,12 +30,12 @@ const nullMetrics = (): T.Metrics => ({
 });
 
 const defaultSettings = (): T.Settings => ({
-  language: "en", plan: { allow_hide_native_taskbar: false, allow_live_wallpaper_layer: false },
+  language: "en", plan: { allow_hide_native_taskbar: false, allow_live_wallpaper_layer: false, allow_native_taskbar_effect: false },
   gaming: { pause_wallpaper_in_fullscreen: true, pause_animations_in_fullscreen: true, hide_widgets_in_fullscreen: true, low_memory_mode: false, low_power_mode: false, battery_saver_threshold: 20, game_exes: [] },
   autostart: false, store_host: null, trust: { publishers: {} }, remote_port: 47820,
   context_menu: (builtin.context_menu as unknown as T.MenuAction[]).map((a) => ({ ...a, enabled: false })), rules: [], active_profile: null,
   dnd: [{ name: "Gaming", enabled: false, allow_apps: [], allow_priority_at_least: "high", schedule: null }], playlists: [], monitors: [], live_wallpaper: null,
-  pointer_trails: 0, click_visualizer: false, cursor_highlight: false, switcher_hotkey: true, pinned_apps: [], dock_apps: [], start_pins: [], ai_provider: "offline", analytics: false,
+  pointer_trails: 0, click_visualizer: false, cursor_highlight: false, switcher_hotkey: true, pinned_apps: [], dock_apps: [], start_pins: [], auto_theme: { enabled: false, follow_windows: true, light_theme: "minimal-white", dark_theme: "fristy-purple", light_at_min: 420, dark_at_min: 1140 }, ai_provider: "offline", analytics: false,
   last_catalog_generated_at: 0,
 });
 let previewSettings = defaultSettings();
@@ -60,6 +60,7 @@ async function previewInvoke<R>(cmd: string, args: Record<string, unknown> = {})
     case "user_themes": case "installed_packages": case "originals": case "capture_layout": case "package_versions":
       return r([]);
     case "ecosystem": return r([]);
+    case "native_taskbar_support": return r(previewSupport());
     case "budget": case "now_playing": case "app_icon": case "file_icon": case "known_folder": case "store_catalog": return r(null);
     case "remote_info": return r({ enabled: false, running: false, address: null, devices: [], audit: [] } satisfies T.RemoteInfo);
     case "update_action": return r({ fristy_os_version: "0.1.0", fristy_os_update: null, packages: [], checked_at: null, busy: false, last_result: PREVIEW_ERR } satisfies T.UpdateStatus);
@@ -68,6 +69,20 @@ async function previewInvoke<R>(cmd: string, args: Record<string, unknown> = {})
     case "ai_design": return Promise.reject(new Error("The AI Designer runs inside the desktop app (offline interpreter in Rust)."));
     default: return Promise.reject(new Error(PREVIEW_ERR));
   }
+}
+
+function previewSupport(): T.NativeSupport {
+  const n = (mechanism: string): T.OptionSupport => ({ how: "native", mechanism });
+  const p = (mechanism: string, caveat: string): T.OptionSupport => ({ how: "partial", mechanism, caveat });
+  const alt = (alternative: string, reason: string): T.OptionSupport => ({ how: "alternative", alternative, reason });
+  const xaml = "On Windows 11 22H2+ Explorer's XAML background can partly cover the effect.";
+  return { build: 22631, windows: "Windows 11 23H2 (preview assumption)", options: [
+    ["transparency", p("Window composition", xaml)], ["opacity", p("Window composition", xaml)], ["blur", p("Window composition", xaml)], ["acrylic", p("Window composition", xaml)], ["color", p("Window composition", xaml)],
+    ["gradient", alt("FRISTY taskbar", "One tint colour only on the Windows taskbar")], ["rounded_corners", p("Window region", "Corners are clipped, not anti-aliased")], ["floating", p("Window region", "Maximised windows stop at full taskbar height")],
+    ["width", p("Window region", "Use centre alignment")], ["height", alt("FRISTY taskbar", "Windows 11 22H2+ removed size settings")], ["icon_size", alt("FRISTY taskbar", "Windows 11 22H2+ removed size settings")],
+    ["icon_spacing", alt("FRISTY taskbar", "No Windows setting")], ["alignment", n("TaskbarAl")], ["auto_hide", n("ABM_SETSTATE")], ["start_button", alt("FRISTY Start button overlay", "Drawn inside Explorer")],
+    ["clock", alt("FRISTY clock overlay", "Drawn inside Explorer")], ["position", alt("FRISTY taskbar", "Windows 11 cannot move its taskbar")], ["indicators", alt("FRISTY taskbar", "Drawn inside Explorer")],
+  ] };
 }
 
 export function call<R>(cmd: string, args?: Record<string, unknown>): Promise<R> {
@@ -166,5 +181,11 @@ export const api = {
   updateAction: (action: Record<string, unknown>) => call<T.UpdateStatus>("update_action", { action }),
   setSafeMode: (on: boolean, nextStartOnly: boolean) => call("set_safe_mode", { on, nextStartOnly }),
   emergency: () => call("emergency_restore"),
+  nativeSupport: () => call<T.NativeSupport>("native_taskbar_support"),
+  nativePreview: (taskbar: T.TaskbarConfig) => call("native_taskbar_preview", { taskbar }),
+  nativePreviewEnd: () => call("native_taskbar_preview_end"),
+  resetWindowsTaskbar: () => call<T.Theme>("reset_windows_taskbar"),
+  restartExplorer: () => call("restart_explorer"),
+  overlayStartClick: () => call("overlay_start_click"),
   resourceUsage: () => call<{ self_cpu_percent: number | null; self_ram_bytes: number | null; surfaces: string[]; budget: T.Budget | null }>("resource_usage"),
 };

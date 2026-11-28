@@ -73,10 +73,28 @@ describe("studio (browser preview mode)", () => {
       await act(async () => { fireEvent.click(screen.getAllByText(page)[0]); });
     }
     await act(async () => { fireEvent.click(screen.getAllByText("Taskbar")[0]); });
-    await act(async () => { fireEvent.click(screen.getByRole("switch", { name: "Use the FRISTY taskbar" })); });
+    await act(async () => { fireEvent.click(screen.getByRole("radio", { name: "FRISTY taskbar" })); });
     await act(async () => { fireEvent.click(screen.getByText("Review changes")); });
     await waitFor(() => expect(screen.getByRole("dialog")).toBeInTheDocument());
     await act(async () => { fireEvent.click(screen.getAllByText("Apply").slice(-1)[0]); });
     await waitFor(() => expect(screen.getByText(/Not applied: .*Preview mode/)).toBeInTheDocument());
+  });
+});
+
+describe("windows taskbar overlays", () => {
+  it("renders start button and clock overlays", async () => {
+    const { StartButtonOverlay, ClockOverlay } = await import("../surfaces/Overlays");
+    const t = { ...theme, taskbar: { ...theme.taskbar, start_button_icon: "fristy://builtin/start/orb", clock: { ...theme.taskbar.clock, show_seconds: true } } };
+    render(<><StartButtonOverlay theme={t} /><ClockOverlay theme={t} /></>);
+    expect(screen.getByTestId("start-overlay")).toBeInTheDocument();
+    expect(screen.getByTestId("clock-overlay").textContent).toMatch(/\d{1,2}:\d{2}:\d{2}/);
+  });
+  it("taskbar page shows where each option works", async () => {
+    const boot = await api.boot();
+    render(<StudioProvider boot={boot}><Studio /></StudioProvider>);
+    await act(async () => { fireEvent.click(screen.getAllByText("Taskbar")[0]); });
+    await waitFor(() => expect(screen.getAllByText(/Windows taskbar · partial/).length).toBeGreaterThan(0));
+    expect(screen.getAllByText(/via FRISTY taskbar/).length).toBeGreaterThan(0);
+    expect(screen.getByText("Reset taskbar")).toBeInTheDocument();
   });
 });
