@@ -42,9 +42,12 @@ function Where({ o, native, support }: { o: Opt; native: boolean; support: Map<s
 }
 
 export function TaskbarPage() {
-  const { draft, set, settings, saveSettings, toast, apply, dirty, resetDraft, replaceDraft } = useStudio();
+  const { draft, set, settings, saveSettings, toast, apply, dirty, resetDraft, replaceDraft, boot, reloadBoot } = useStudio();
   const t = draft.taskbar;
   const native = !t.use_fristy_taskbar;
+  const leaveSafeMode = async () => {
+    try { await api.setSafeMode(false, false); await reloadBoot(); toast("Safe mode is off — you can apply changes now", "ok"); } catch (e) { toast(String(e), "bad"); }
+  };
   const [sup, setSup] = useState<NativeSupport | null>(null);
   const [live, setLive] = useState(false);
   const support = new Map((sup?.options ?? []).map(([k, v]) => [k, v] as [string, OptionSupport]));
@@ -63,11 +66,17 @@ export function TaskbarPage() {
   return (
     <div>
       <Preview actualTaskbar />
+      {boot.safe_mode && (
+        <div role="alert" className="mb-4 rounded-2xl border border-amber-500/50 bg-amber-500/15 p-4 flex items-center justify-between gap-4">
+          <div className="text-sm"><b>Safe mode is on</b> — FRISTY won't change Windows until you leave it.</div>
+          <Button onClick={leaveSafeMode}>Leave safe mode</Button>
+        </div>
+      )}
       <Section title="What to customize" desc={sup ? `Detected ${sup.windows} (build ${sup.build}). FRISTY changes the real Windows taskbar wherever this build allows, and offers FRISTY's own taskbar or overlays for everything else.` : undefined}
         right={<div className="flex gap-2">
           <Button variant="ghost" small onClick={async () => { stopLive(); try { replaceDraft(await api.resetWindowsTaskbar()); toast("Windows taskbar reset to its original look", "ok"); } catch (e) { toast(String(e), "bad"); } }}>Reset taskbar</Button>
           {dirty && <Button variant="ghost" small onClick={() => { stopLive(); resetDraft(); }}>Discard</Button>}
-          <Button small onClick={async () => { const ok = await apply(); if (ok) setLive(false); }} disabled={!dirty}>Apply now</Button>
+          <Button small onClick={async () => { const ok = await apply(draft); if (ok) setLive(false); }}>Apply now</Button>
         </div>}>
         <Segmented label="Customize" value={native ? "windows" : "fristy"} options={[{ value: "windows", label: "Windows taskbar" }, { value: "fristy", label: "FRISTY taskbar" }]} onChange={(v) => { if (v === "fristy") stopLive(); set("taskbar.use_fristy_taskbar", v === "fristy"); }} />
         {native ? (

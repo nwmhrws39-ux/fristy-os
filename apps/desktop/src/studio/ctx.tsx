@@ -72,6 +72,7 @@ export function StudioProvider({ boot: initial, children }: { boot: Boot; childr
     apply: async (t) => {
       const theme = t ?? review?.theme ?? draft;
       try {
+        toast("Applying…");
         const r = await api.applyTheme(theme);
         setApplied(theme);
         setDraft(theme);
