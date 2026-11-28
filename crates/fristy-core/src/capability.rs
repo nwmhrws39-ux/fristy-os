@@ -144,7 +144,6 @@ pub fn detect(version: WindowsVersion, is_64bit: bool) -> Capabilities {
             NativeTaskbarCustomColor,
             unofficial("Colour, opacity, blur and acrylic are applied to the Windows taskbar through window composition (see NativeTaskbarComposition); gradients need the FRISTY taskbar"),
         ),
-        ),
         (NativeTaskbarSize, uns("Windows 11 removed taskbar size settings; the FRISTY taskbar supports 24–96 px")),
         (
             NativeTaskbarComposition,
