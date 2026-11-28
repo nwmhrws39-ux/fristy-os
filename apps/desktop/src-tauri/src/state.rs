@@ -40,6 +40,8 @@ pub struct Settings {
     pub switcher_hotkey: bool,
     pub pinned_apps: Vec<String>,
     pub dock_apps: Vec<String>,
+    /// AppsFolder ids pinned in the FRISTY Start menu
+    pub start_pins: Vec<String>,
     pub ai_provider: AiProvider,
     /// Always false; FRISTY ships without analytics. Kept so the setting is explicit.
     pub analytics: bool,
@@ -82,6 +84,7 @@ impl Default for Settings {
             switcher_hotkey: true,
             pinned_apps: vec![],
             dock_apps: vec![],
+            start_pins: vec![],
             ai_provider: AiProvider::Offline,
             analytics: false,
             last_catalog_generated_at: 0,

@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; }
+html, body, #root { height: 100%; margin: 0; }
+body { font-family: "Segoe UI Variable", "Segoe UI", Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; user-select: none; }
+body.studio { background: #0b0814; color: #f5f3ff; user-select: text; }
+body.surface { background: transparent; overflow: hidden; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #2e2448; border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+input[type=range] { accent-color: #8b5cf6; }
+.focus-ring:focus-visible { outline: 2px solid #a78bfa; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }

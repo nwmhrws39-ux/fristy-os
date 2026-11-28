@@ -1,0 +1,4794 @@
+{
+  "capabilities_22631": {
+    "entries": [
+      {
+        "feature": "dark_mode",
+        "support": {
+          "kind": "native"
+        }
+      },
+      {
+        "feature": "accent_color",
+        "support": {
+          "kind": "native"
+        }
+      },
+      {
+        "feature": "transparency_effects",
+        "support": {
+          "kind": "native"
+        }
+      },
+      {
+        "feature": "native_taskbar_align_left_center",
+        "support": {
+          "kind": "native"
+        }
+      },
+      {
+        "feature": "native_taskbar_align_right",
+        "support": {
+          "kind": "unsupported",
+          "reason": "Windows offers only left or centre alignment; use the FRISTY taskbar for right alignment"
+        }
+      },
+      {
+        "feature": "native_taskbar_auto_hide",
+        "support": {
+          "kind": "native"
+        }
+      },
+      {
+        "feature": "native_taskbar_top_or_side",
+        "support": {
+          "kind": "unsupported",
+          "reason": "Windows 11 does not support moving its taskbar; the FRISTY taskbar provides top and side positions"
+        }
+      },
+      {
+        "feature": "native_taskbar_custom_color",
+        "support": {
+          "kind": "unsupported",
+          "reason": "Windows only tints its taskbar with the accent colour; arbitrary colours, gradients and blur require the FRISTY taskbar"
+        }
+      },
+      {
+        "feature": "native_taskbar_size",
+        "support": {
+          "kind": "unsupported",
+          "reason": "Windows 11 removed taskbar size settings; the FRISTY taskbar supports 24–96 px"
+        }
+      },
+      {
+        "feature": "fristy_taskbar",
+        "support": {
+          "kind": "fristy_component"
+        }
+      },
+      {
+        "feature": "fristy_taskbar_app_bar",
+        "support": {
+          "kind": "native"
+        }
+      },
+      {
+        "feature": "hide_native_taskbar",
+        "support": {
+          "kind": "unofficial",
+          "note": "Hides the Explorer taskbar window with ShowWindow; Explorer keeps running and the watchdog shows it again on exit or crash"
+        }
+      },
+      {
+        "feature": "mica_on_fristy_windows",
+        "support": {
+          "kind": "native"
+        }
+      },
+      {
+        "feature": "acrylic_on_fristy_windows",
+        "support": {
+          "kind": "native"
+        }
+      },
+      {
+        "feature": "rounded_corners_on_fristy_windows",
+        "support": {
+          "kind": "native"
+        }
+      },
+      {
+        "feature": "start_menu_replacement",
+        "support": {
+          "kind": "fristy_component"
+        }
+      },
+      {
+        "feature": "dock",
+        "support": {
+          "kind": "fristy_component"
+        }
+      },
+      {
+        "feature": "dynamic_island",
+        "support": {
+          "kind": "fristy_component"
+        }
+      },
+      {
+        "feature": "desktop_widgets",
+        "support": {
+          "kind": "fristy_component"
+        }
+      },
+      {
+        "feature": "static_wallpaper_per_monitor",
+        "support": {
+          "kind": "native"
+        }
+      },
+      {
+        "feature": "live_wallpaper_behind_icons",
+        "support": {
+          "kind": "unofficial",
+          "note": "Uses the Progman/WorkerW desktop layer (message 0x052C), as other wallpaper tools do. If it is unavailable FRISTY falls back to a bottom-most window"
+        }
+      },
+      {
+        "feature": "fullscreen_detection",
+        "support": {
+          "kind": "native"
+        }
+      },
+      {
+        "feature": "window_enumeration",
+        "support": {
+          "kind": "native"
+        }
+      },
+      {
+        "feature": "window_thumbnails",
+        "support": {
+          "kind": "native"
+        }
+      },
+      {
+        "feature": "virtual_desktop_enumeration",
+        "support": {
+          "kind": "unofficial",
+          "note": "Windows has no public API to list or switch virtual desktops; FRISTY only uses IVirtualDesktopManager (public) to query/move windows"
+        }
+      },
+      {
+        "feature": "media_sessions",
+        "support": {
+          "kind": "native"
+        }
+      },
+      {
+        "feature": "notification_listener",
+        "support": {
+          "kind": "unsupported",
+          "reason": "UserNotificationListener requires a packaged (MSIX) app with the userNotificationListener capability and user consent; the unpackaged build shows FRISTY and FRISTY Remote notifications only"
+        }
+      },
+      {
+        "feature": "cursor_schemes",
+        "support": {
+          "kind": "native"
+        }
+      },
+      {
+        "feature": "sound_schemes",
+        "support": {
+          "kind": "native"
+        }
+      },
+      {
+        "feature": "context_menu_classic",
+        "support": {
+          "kind": "native"
+        }
+      },
+      {
+        "feature": "context_menu_modern",
+        "support": {
+          "kind": "unsupported",
+          "reason": "Top-level Windows 11 context menu entries require a packaged app with a signed IExplorerCommand handler; FRISTY entries appear under 'Show more options'"
+        }
+      },
+      {
+        "feature": "gpu_usage",
+        "support": {
+          "kind": "native"
+        }
+      },
+      {
+        "feature": "temperatures",
+        "support": {
+          "kind": "unsupported",
+          "reason": "Windows exposes no general, unprivileged temperature API; FRISTY shows temperatures only when a supported sensor provider (e.g. FRISTY PC CHECK) reports them"
+        }
+      },
+      {
+        "feature": "fps",
+        "support": {
+          "kind": "unsupported",
+          "reason": "Measuring another application's FPS requires ETW tracing with administrator rights; FRISTY shows FPS only from a supported provider"
+        }
+      },
+      {
+        "feature": "third_party_title_bar_colors",
+        "support": {
+          "kind": "unsupported",
+          "reason": "Changing other applications' title bars would require code injection, which FRISTY never does; the system accent colour on title bars is supported"
+        }
+      }
+    ],
+    "is_64bit": true,
+    "version": {
+      "build": 22631,
+      "major": 10,
+      "minor": 0,
+      "ubr": 0
+    }
+  },
+  "context_menu": [
+    {
+      "enabled": true,
+      "icon": null,
+      "id": "open-terminal",
+      "kind": {
+        "type": "open_terminal"
+      },
+      "label": "Open terminal here",
+      "targets": [
+        "folders",
+        "background"
+      ]
+    },
+    {
+      "enabled": true,
+      "icon": null,
+      "id": "copy-path",
+      "kind": {
+        "type": "copy_path"
+      },
+      "label": "Copy full path",
+      "targets": [
+        "files",
+        "folders"
+      ]
+    },
+    {
+      "enabled": true,
+      "icon": null,
+      "id": "scan",
+      "kind": {
+        "type": "scan_with_antivirus"
+      },
+      "label": "Scan with FRISTY Antivirus",
+      "targets": [
+        "files",
+        "folders"
+      ]
+    },
+    {
+      "enabled": true,
+      "icon": null,
+      "id": "analyze",
+      "kind": {
+        "type": "analyze"
+      },
+      "label": "Analyze with FRISTY",
+      "targets": [
+        "files"
+      ]
+    },
+    {
+      "enabled": true,
+      "icon": null,
+      "id": "compress",
+      "kind": {
+        "type": "compress"
+      },
+      "label": "Compress to ZIP",
+      "targets": [
+        "files",
+        "folders"
+      ]
+    },
+    {
+      "enabled": true,
+      "icon": null,
+      "id": "to-png",
+      "kind": {
+        "to": "png",
+        "type": "convert_image"
+      },
+      "label": "Convert image to PNG",
+      "targets": [
+        "files"
+      ]
+    },
+    {
+      "enabled": true,
+      "icon": null,
+      "id": "move-docs",
+      "kind": {
+        "folder_id": "documents",
+        "type": "move_to"
+      },
+      "label": "Move to Documents",
+      "targets": [
+        "files"
+      ]
+    },
+    {
+      "enabled": true,
+      "icon": null,
+      "id": "open-fristy",
+      "kind": {
+        "app": "pc-manager",
+        "type": "open_fristy_app"
+      },
+      "label": "Open FRISTY PC Manager",
+      "targets": [
+        "background"
+      ]
+    }
+  ],
+  "default_theme": {
+    "author": "You",
+    "cursor_pack": null,
+    "description": "",
+    "dock": {
+      "auto_hide": false,
+      "edge": "bottom",
+      "enabled": false,
+      "icon_size": 48,
+      "magnification": 160,
+      "show_on_all_monitors": false,
+      "show_running": true,
+      "spacing": 8,
+      "surface": {
+        "background": "#141024",
+        "blur": 24,
+        "border_color": "#FFFFFF22",
+        "border_width": 1,
+        "corner_radius": 20,
+        "glow": 0,
+        "glow_color": "#8B5CF6",
+        "gradient": {
+          "angle": 135,
+          "from": "#2E1065",
+          "to": "#0F0A1E"
+        },
+        "material": "acrylic",
+        "opacity": 80,
+        "shadow": 16
+      }
+    },
+    "icon_pack": null,
+    "id": "custom",
+    "island": {
+      "collapsed_width": 200,
+      "edge": "top",
+      "enabled": false,
+      "expand_on_hover": true,
+      "expanded_width": 420,
+      "modules": [
+        "media",
+        "cpu",
+        "ram",
+        "microphone",
+        "timer",
+        "notifications"
+      ],
+      "offset_percent": 0,
+      "surface": {
+        "background": "#000000",
+        "blur": 24,
+        "border_color": "#FFFFFF22",
+        "border_width": 1,
+        "corner_radius": 24,
+        "glow": 0,
+        "glow_color": "#8B5CF6",
+        "gradient": {
+          "angle": 135,
+          "from": "#2E1065",
+          "to": "#0F0A1E"
+        },
+        "material": "solid",
+        "opacity": 100,
+        "shadow": 16
+      }
+    },
+    "motion": {
+      "reduce_motion": false,
+      "speed_percent": 100
+    },
+    "name": "Custom User Theme",
+    "native": {
+      "accent_color": null,
+      "accent_on_taskbar": null,
+      "accent_on_title_bars": null,
+      "apps_dark_mode": null,
+      "cursor_scheme": null,
+      "sound_scheme": null,
+      "system_dark_mode": null,
+      "taskbar_alignment": null,
+      "taskbar_auto_hide": null,
+      "transparency_effects": null,
+      "wallpaper": null
+    },
+    "palette": {
+      "accent": "#A855F7",
+      "background": "#0B0814",
+      "dark_mode": true,
+      "foreground": "#F5F3FF",
+      "primary": "#7C3AED",
+      "secondary": "#0EA5E9"
+    },
+    "schema": 1,
+    "sound_pack": null,
+    "start_menu": {
+      "background_image": null,
+      "columns": 6,
+      "enabled": false,
+      "folders": [
+        "Documents",
+        "Downloads",
+        "Pictures"
+      ],
+      "grid": true,
+      "height": 720,
+      "layout": "windows11",
+      "sections": [
+        "search",
+        "pinned",
+        "recent",
+        "fristy_apps",
+        "profile",
+        "power"
+      ],
+      "surface": {
+        "background": "#141024",
+        "blur": 24,
+        "border_color": "#FFFFFF22",
+        "border_width": 1,
+        "corner_radius": 16,
+        "glow": 0,
+        "glow_color": "#8B5CF6",
+        "gradient": {
+          "angle": 135,
+          "from": "#2E1065",
+          "to": "#0F0A1E"
+        },
+        "material": "acrylic",
+        "opacity": 80,
+        "shadow": 16
+      },
+      "width": 640
+    },
+    "taskbar": {
+      "alignment": "center",
+      "auto_hide": false,
+      "clock": {
+        "color": null,
+        "font_size": 12,
+        "show_date": true,
+        "show_seconds": false,
+        "twenty_four_hour": true
+      },
+      "edge": "bottom",
+      "group_windows": true,
+      "height": 48,
+      "hover_animation": "lift",
+      "icon_size": 24,
+      "icon_spacing": 6,
+      "indicator": "pill",
+      "indicator_color": null,
+      "margin": 8,
+      "open_animation": "pop",
+      "show_badges": true,
+      "show_labels": false,
+      "show_on_all_monitors": true,
+      "show_tray": true,
+      "start_button_icon": null,
+      "style": "full_width",
+      "surface": {
+        "background": "#141024",
+        "blur": 24,
+        "border_color": "#FFFFFF22",
+        "border_width": 1,
+        "corner_radius": 0,
+        "glow": 0,
+        "glow_color": "#8B5CF6",
+        "gradient": {
+          "angle": 135,
+          "from": "#2E1065",
+          "to": "#0F0A1E"
+        },
+        "material": "acrylic",
+        "opacity": 80,
+        "shadow": 16
+      },
+      "tray_icon_size": 16,
+      "use_fristy_taskbar": false,
+      "width_percent": 60
+    },
+    "typography": {
+      "base_size": 13,
+      "family": "\"Segoe UI Variable\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "weight": 400
+    },
+    "wallpaper": null,
+    "widgets": []
+  },
+  "presets": [
+    {
+      "author": "FRISTY",
+      "cursor_pack": null,
+      "description": "The signature FRISTY look: deep violet acrylic with soft glow.",
+      "dock": {
+        "auto_hide": false,
+        "edge": "bottom",
+        "enabled": false,
+        "icon_size": 48,
+        "magnification": 160,
+        "show_on_all_monitors": false,
+        "show_running": true,
+        "spacing": 8,
+        "surface": {
+          "background": "#1A1030",
+          "blur": 24,
+          "border_color": "#FFFFFF22",
+          "border_width": 1,
+          "corner_radius": 20,
+          "glow": 12,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "acrylic",
+          "opacity": 80,
+          "shadow": 16
+        }
+      },
+      "icon_pack": null,
+      "id": "fristy-purple",
+      "island": {
+        "collapsed_width": 200,
+        "edge": "top",
+        "enabled": true,
+        "expand_on_hover": true,
+        "expanded_width": 420,
+        "modules": [
+          "media",
+          "cpu",
+          "ram",
+          "microphone",
+          "timer",
+          "notifications"
+        ],
+        "offset_percent": 0,
+        "surface": {
+          "background": "#000000",
+          "blur": 24,
+          "border_color": "#FFFFFF22",
+          "border_width": 1,
+          "corner_radius": 24,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "solid",
+          "opacity": 100,
+          "shadow": 16
+        }
+      },
+      "motion": {
+        "reduce_motion": false,
+        "speed_percent": 100
+      },
+      "name": "FRISTY Purple",
+      "native": {
+        "accent_color": "#7C3AED",
+        "accent_on_taskbar": null,
+        "accent_on_title_bars": null,
+        "apps_dark_mode": true,
+        "cursor_scheme": null,
+        "sound_scheme": null,
+        "system_dark_mode": true,
+        "taskbar_alignment": null,
+        "taskbar_auto_hide": null,
+        "transparency_effects": null,
+        "wallpaper": null
+      },
+      "palette": {
+        "accent": "#A855F7",
+        "background": "#0B0814",
+        "dark_mode": true,
+        "foreground": "#F5F3FF",
+        "primary": "#7C3AED",
+        "secondary": "#0EA5E9"
+      },
+      "schema": 1,
+      "sound_pack": null,
+      "start_menu": {
+        "background_image": null,
+        "columns": 6,
+        "enabled": false,
+        "folders": [
+          "Documents",
+          "Downloads",
+          "Pictures"
+        ],
+        "grid": true,
+        "height": 720,
+        "layout": "windows11",
+        "sections": [
+          "search",
+          "pinned",
+          "recent",
+          "fristy_apps",
+          "profile",
+          "power"
+        ],
+        "surface": {
+          "background": "#1A1030",
+          "blur": 24,
+          "border_color": "#FFFFFF22",
+          "border_width": 1,
+          "corner_radius": 16,
+          "glow": 12,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "acrylic",
+          "opacity": 80,
+          "shadow": 16
+        },
+        "width": 640
+      },
+      "taskbar": {
+        "alignment": "center",
+        "auto_hide": false,
+        "clock": {
+          "color": null,
+          "font_size": 12,
+          "show_date": true,
+          "show_seconds": false,
+          "twenty_four_hour": true
+        },
+        "edge": "bottom",
+        "group_windows": true,
+        "height": 48,
+        "hover_animation": "lift",
+        "icon_size": 24,
+        "icon_spacing": 6,
+        "indicator": "pill",
+        "indicator_color": null,
+        "margin": 8,
+        "open_animation": "pop",
+        "show_badges": true,
+        "show_labels": false,
+        "show_on_all_monitors": true,
+        "show_tray": true,
+        "start_button_icon": null,
+        "style": "floating",
+        "surface": {
+          "background": "#1A1030",
+          "blur": 24,
+          "border_color": "#FFFFFF22",
+          "border_width": 1,
+          "corner_radius": 14,
+          "glow": 12,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "acrylic",
+          "opacity": 80,
+          "shadow": 16
+        },
+        "tray_icon_size": 16,
+        "use_fristy_taskbar": false,
+        "width_percent": 60
+      },
+      "typography": {
+        "base_size": 13,
+        "family": "\"Segoe UI Variable\", \"Segoe UI\", Inter, system-ui, sans-serif",
+        "weight": 400
+      },
+      "wallpaper": "fristy://builtin/wallpapers/fristy-purple",
+      "widgets": []
+    },
+    {
+      "author": "FRISTY",
+      "cursor_pack": null,
+      "description": "Neon yellow and magenta on near-black, hard edges.",
+      "dock": {
+        "auto_hide": false,
+        "edge": "bottom",
+        "enabled": false,
+        "icon_size": 48,
+        "magnification": 160,
+        "show_on_all_monitors": false,
+        "show_running": true,
+        "spacing": 8,
+        "surface": {
+          "background": "#120428",
+          "blur": 24,
+          "border_color": "#FF2A6D",
+          "border_width": 2,
+          "corner_radius": 2,
+          "glow": 18,
+          "glow_color": "#FF2A6D",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "solid",
+          "opacity": 80,
+          "shadow": 16
+        }
+      },
+      "icon_pack": null,
+      "id": "cyberpunk",
+      "island": {
+        "collapsed_width": 200,
+        "edge": "top",
+        "enabled": false,
+        "expand_on_hover": true,
+        "expanded_width": 420,
+        "modules": [
+          "media",
+          "cpu",
+          "ram",
+          "microphone",
+          "timer",
+          "notifications"
+        ],
+        "offset_percent": 0,
+        "surface": {
+          "background": "#000000",
+          "blur": 24,
+          "border_color": "#FFFFFF22",
+          "border_width": 1,
+          "corner_radius": 24,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "solid",
+          "opacity": 100,
+          "shadow": 16
+        }
+      },
+      "motion": {
+        "reduce_motion": false,
+        "speed_percent": 100
+      },
+      "name": "Cyberpunk",
+      "native": {
+        "accent_color": "#FCEE0A",
+        "accent_on_taskbar": null,
+        "accent_on_title_bars": null,
+        "apps_dark_mode": true,
+        "cursor_scheme": null,
+        "sound_scheme": null,
+        "system_dark_mode": true,
+        "taskbar_alignment": null,
+        "taskbar_auto_hide": null,
+        "transparency_effects": null,
+        "wallpaper": null
+      },
+      "palette": {
+        "accent": "#05D9E8",
+        "background": "#0D0221",
+        "dark_mode": true,
+        "foreground": "#F8F8F2",
+        "primary": "#FCEE0A",
+        "secondary": "#FF2A6D"
+      },
+      "schema": 1,
+      "sound_pack": null,
+      "start_menu": {
+        "background_image": null,
+        "columns": 6,
+        "enabled": false,
+        "folders": [
+          "Documents",
+          "Downloads",
+          "Pictures"
+        ],
+        "grid": true,
+        "height": 720,
+        "layout": "windows11",
+        "sections": [
+          "search",
+          "pinned",
+          "recent",
+          "fristy_apps",
+          "profile",
+          "power"
+        ],
+        "surface": {
+          "background": "#120428",
+          "blur": 24,
+          "border_color": "#FF2A6D",
+          "border_width": 2,
+          "corner_radius": 2,
+          "glow": 18,
+          "glow_color": "#FF2A6D",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "solid",
+          "opacity": 80,
+          "shadow": 16
+        },
+        "width": 640
+      },
+      "taskbar": {
+        "alignment": "center",
+        "auto_hide": false,
+        "clock": {
+          "color": null,
+          "font_size": 12,
+          "show_date": true,
+          "show_seconds": false,
+          "twenty_four_hour": true
+        },
+        "edge": "bottom",
+        "group_windows": true,
+        "height": 48,
+        "hover_animation": "glow",
+        "icon_size": 24,
+        "icon_spacing": 6,
+        "indicator": "line",
+        "indicator_color": null,
+        "margin": 8,
+        "open_animation": "pop",
+        "show_badges": true,
+        "show_labels": false,
+        "show_on_all_monitors": true,
+        "show_tray": true,
+        "start_button_icon": null,
+        "style": "full_width",
+        "surface": {
+          "background": "#120428",
+          "blur": 24,
+          "border_color": "#FF2A6D",
+          "border_width": 2,
+          "corner_radius": 2,
+          "glow": 18,
+          "glow_color": "#FF2A6D",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "solid",
+          "opacity": 80,
+          "shadow": 16
+        },
+        "tray_icon_size": 16,
+        "use_fristy_taskbar": false,
+        "width_percent": 60
+      },
+      "typography": {
+        "base_size": 13,
+        "family": "\"Cascadia Code\", Consolas, monospace",
+        "weight": 400
+      },
+      "wallpaper": "fristy://builtin/wallpapers/cyberpunk",
+      "widgets": []
+    },
+    {
+      "author": "FRISTY",
+      "cursor_pack": null,
+      "description": "Pure black surfaces for OLED panels and minimal power draw.",
+      "dock": {
+        "auto_hide": false,
+        "edge": "bottom",
+        "enabled": false,
+        "icon_size": 48,
+        "magnification": 160,
+        "show_on_all_monitors": false,
+        "show_running": true,
+        "spacing": 8,
+        "surface": {
+          "background": "#000000",
+          "blur": 0,
+          "border_color": "#1F1F1F",
+          "border_width": 1,
+          "corner_radius": 20,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "solid",
+          "opacity": 100,
+          "shadow": 0
+        }
+      },
+      "icon_pack": null,
+      "id": "amoled-black",
+      "island": {
+        "collapsed_width": 200,
+        "edge": "top",
+        "enabled": false,
+        "expand_on_hover": true,
+        "expanded_width": 420,
+        "modules": [
+          "media",
+          "cpu",
+          "ram",
+          "microphone",
+          "timer",
+          "notifications"
+        ],
+        "offset_percent": 0,
+        "surface": {
+          "background": "#000000",
+          "blur": 24,
+          "border_color": "#FFFFFF22",
+          "border_width": 1,
+          "corner_radius": 24,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "solid",
+          "opacity": 100,
+          "shadow": 16
+        }
+      },
+      "motion": {
+        "reduce_motion": false,
+        "speed_percent": 80
+      },
+      "name": "AMOLED Black",
+      "native": {
+        "accent_color": "#FFFFFF",
+        "accent_on_taskbar": null,
+        "accent_on_title_bars": null,
+        "apps_dark_mode": true,
+        "cursor_scheme": null,
+        "sound_scheme": null,
+        "system_dark_mode": true,
+        "taskbar_alignment": null,
+        "taskbar_auto_hide": null,
+        "transparency_effects": null,
+        "wallpaper": null
+      },
+      "palette": {
+        "accent": "#22D3EE",
+        "background": "#000000",
+        "dark_mode": true,
+        "foreground": "#FFFFFF",
+        "primary": "#FFFFFF",
+        "secondary": "#9CA3AF"
+      },
+      "schema": 1,
+      "sound_pack": null,
+      "start_menu": {
+        "background_image": null,
+        "columns": 6,
+        "enabled": false,
+        "folders": [
+          "Documents",
+          "Downloads",
+          "Pictures"
+        ],
+        "grid": true,
+        "height": 720,
+        "layout": "windows11",
+        "sections": [
+          "search",
+          "pinned",
+          "recent",
+          "fristy_apps",
+          "profile",
+          "power"
+        ],
+        "surface": {
+          "background": "#000000",
+          "blur": 0,
+          "border_color": "#1F1F1F",
+          "border_width": 1,
+          "corner_radius": 16,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "solid",
+          "opacity": 100,
+          "shadow": 0
+        },
+        "width": 640
+      },
+      "taskbar": {
+        "alignment": "center",
+        "auto_hide": false,
+        "clock": {
+          "color": null,
+          "font_size": 12,
+          "show_date": true,
+          "show_seconds": false,
+          "twenty_four_hour": true
+        },
+        "edge": "bottom",
+        "group_windows": true,
+        "height": 48,
+        "hover_animation": "lift",
+        "icon_size": 24,
+        "icon_spacing": 6,
+        "indicator": "pill",
+        "indicator_color": null,
+        "margin": 8,
+        "open_animation": "pop",
+        "show_badges": true,
+        "show_labels": false,
+        "show_on_all_monitors": true,
+        "show_tray": true,
+        "start_button_icon": null,
+        "style": "full_width",
+        "surface": {
+          "background": "#000000",
+          "blur": 0,
+          "border_color": "#1F1F1F",
+          "border_width": 1,
+          "corner_radius": 0,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "solid",
+          "opacity": 100,
+          "shadow": 0
+        },
+        "tray_icon_size": 16,
+        "use_fristy_taskbar": false,
+        "width_percent": 60
+      },
+      "typography": {
+        "base_size": 13,
+        "family": "\"Segoe UI Variable\", \"Segoe UI\", Inter, system-ui, sans-serif",
+        "weight": 400
+      },
+      "wallpaper": "fristy://builtin/wallpapers/amoled-black",
+      "widgets": []
+    },
+    {
+      "author": "FRISTY",
+      "cursor_pack": null,
+      "description": "Bright, quiet and uncluttered.",
+      "dock": {
+        "auto_hide": false,
+        "edge": "bottom",
+        "enabled": false,
+        "icon_size": 48,
+        "magnification": 160,
+        "show_on_all_monitors": false,
+        "show_running": true,
+        "spacing": 8,
+        "surface": {
+          "background": "#FFFFFF",
+          "blur": 24,
+          "border_color": "#00000014",
+          "border_width": 1,
+          "corner_radius": 20,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "acrylic",
+          "opacity": 88,
+          "shadow": 10
+        }
+      },
+      "icon_pack": null,
+      "id": "minimal-white",
+      "island": {
+        "collapsed_width": 200,
+        "edge": "top",
+        "enabled": false,
+        "expand_on_hover": true,
+        "expanded_width": 420,
+        "modules": [
+          "media",
+          "cpu",
+          "ram",
+          "microphone",
+          "timer",
+          "notifications"
+        ],
+        "offset_percent": 0,
+        "surface": {
+          "background": "#000000",
+          "blur": 24,
+          "border_color": "#FFFFFF22",
+          "border_width": 1,
+          "corner_radius": 24,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "solid",
+          "opacity": 100,
+          "shadow": 16
+        }
+      },
+      "motion": {
+        "reduce_motion": false,
+        "speed_percent": 100
+      },
+      "name": "Minimal White",
+      "native": {
+        "accent_color": "#111827",
+        "accent_on_taskbar": null,
+        "accent_on_title_bars": null,
+        "apps_dark_mode": false,
+        "cursor_scheme": null,
+        "sound_scheme": null,
+        "system_dark_mode": false,
+        "taskbar_alignment": null,
+        "taskbar_auto_hide": null,
+        "transparency_effects": null,
+        "wallpaper": null
+      },
+      "palette": {
+        "accent": "#2563EB",
+        "background": "#FAFAFA",
+        "dark_mode": false,
+        "foreground": "#111827",
+        "primary": "#111827",
+        "secondary": "#6B7280"
+      },
+      "schema": 1,
+      "sound_pack": null,
+      "start_menu": {
+        "background_image": null,
+        "columns": 6,
+        "enabled": false,
+        "folders": [
+          "Documents",
+          "Downloads",
+          "Pictures"
+        ],
+        "grid": true,
+        "height": 720,
+        "layout": "windows11",
+        "sections": [
+          "search",
+          "pinned",
+          "recent",
+          "fristy_apps",
+          "profile",
+          "power"
+        ],
+        "surface": {
+          "background": "#FFFFFF",
+          "blur": 24,
+          "border_color": "#00000014",
+          "border_width": 1,
+          "corner_radius": 16,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "acrylic",
+          "opacity": 88,
+          "shadow": 10
+        },
+        "width": 640
+      },
+      "taskbar": {
+        "alignment": "center",
+        "auto_hide": false,
+        "clock": {
+          "color": null,
+          "font_size": 12,
+          "show_date": true,
+          "show_seconds": false,
+          "twenty_four_hour": true
+        },
+        "edge": "bottom",
+        "group_windows": true,
+        "height": 48,
+        "hover_animation": "lift",
+        "icon_size": 24,
+        "icon_spacing": 6,
+        "indicator": "dot",
+        "indicator_color": null,
+        "margin": 8,
+        "open_animation": "pop",
+        "show_badges": true,
+        "show_labels": false,
+        "show_on_all_monitors": true,
+        "show_tray": true,
+        "start_button_icon": null,
+        "style": "full_width",
+        "surface": {
+          "background": "#FFFFFF",
+          "blur": 24,
+          "border_color": "#00000014",
+          "border_width": 1,
+          "corner_radius": 0,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "acrylic",
+          "opacity": 88,
+          "shadow": 10
+        },
+        "tray_icon_size": 16,
+        "use_fristy_taskbar": false,
+        "width_percent": 60
+      },
+      "typography": {
+        "base_size": 13,
+        "family": "\"Segoe UI Variable\", \"Segoe UI\", Inter, system-ui, sans-serif",
+        "weight": 400
+      },
+      "wallpaper": "fristy://builtin/wallpapers/minimal-white",
+      "widgets": []
+    },
+    {
+      "author": "FRISTY",
+      "cursor_pack": null,
+      "description": "Heavy blur and thin highlights, like frosted glass.",
+      "dock": {
+        "auto_hide": false,
+        "edge": "bottom",
+        "enabled": false,
+        "icon_size": 48,
+        "magnification": 160,
+        "show_on_all_monitors": false,
+        "show_running": true,
+        "spacing": 8,
+        "surface": {
+          "background": "#FFFFFF",
+          "blur": 40,
+          "border_color": "#FFFFFF40",
+          "border_width": 1,
+          "corner_radius": 18,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "blur",
+          "opacity": 14,
+          "shadow": 16
+        }
+      },
+      "icon_pack": null,
+      "id": "glass",
+      "island": {
+        "collapsed_width": 200,
+        "edge": "top",
+        "enabled": false,
+        "expand_on_hover": true,
+        "expanded_width": 420,
+        "modules": [
+          "media",
+          "cpu",
+          "ram",
+          "microphone",
+          "timer",
+          "notifications"
+        ],
+        "offset_percent": 0,
+        "surface": {
+          "background": "#000000",
+          "blur": 24,
+          "border_color": "#FFFFFF22",
+          "border_width": 1,
+          "corner_radius": 24,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "solid",
+          "opacity": 100,
+          "shadow": 16
+        }
+      },
+      "motion": {
+        "reduce_motion": false,
+        "speed_percent": 100
+      },
+      "name": "Glass",
+      "native": {
+        "accent_color": "#60A5FA",
+        "accent_on_taskbar": null,
+        "accent_on_title_bars": null,
+        "apps_dark_mode": true,
+        "cursor_scheme": null,
+        "sound_scheme": null,
+        "system_dark_mode": true,
+        "taskbar_alignment": null,
+        "taskbar_auto_hide": null,
+        "transparency_effects": true,
+        "wallpaper": null
+      },
+      "palette": {
+        "accent": "#F472B6",
+        "background": "#0F172A",
+        "dark_mode": true,
+        "foreground": "#F8FAFC",
+        "primary": "#60A5FA",
+        "secondary": "#A78BFA"
+      },
+      "schema": 1,
+      "sound_pack": null,
+      "start_menu": {
+        "background_image": null,
+        "columns": 6,
+        "enabled": false,
+        "folders": [
+          "Documents",
+          "Downloads",
+          "Pictures"
+        ],
+        "grid": true,
+        "height": 720,
+        "layout": "windows11",
+        "sections": [
+          "search",
+          "pinned",
+          "recent",
+          "fristy_apps",
+          "profile",
+          "power"
+        ],
+        "surface": {
+          "background": "#FFFFFF",
+          "blur": 40,
+          "border_color": "#FFFFFF40",
+          "border_width": 1,
+          "corner_radius": 18,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "blur",
+          "opacity": 14,
+          "shadow": 16
+        },
+        "width": 640
+      },
+      "taskbar": {
+        "alignment": "center",
+        "auto_hide": false,
+        "clock": {
+          "color": null,
+          "font_size": 12,
+          "show_date": true,
+          "show_seconds": false,
+          "twenty_four_hour": true
+        },
+        "edge": "bottom",
+        "group_windows": true,
+        "height": 48,
+        "hover_animation": "lift",
+        "icon_size": 24,
+        "icon_spacing": 6,
+        "indicator": "pill",
+        "indicator_color": null,
+        "margin": 8,
+        "open_animation": "pop",
+        "show_badges": true,
+        "show_labels": false,
+        "show_on_all_monitors": true,
+        "show_tray": true,
+        "start_button_icon": null,
+        "style": "floating",
+        "surface": {
+          "background": "#FFFFFF",
+          "blur": 40,
+          "border_color": "#FFFFFF40",
+          "border_width": 1,
+          "corner_radius": 18,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "blur",
+          "opacity": 14,
+          "shadow": 16
+        },
+        "tray_icon_size": 16,
+        "use_fristy_taskbar": false,
+        "width_percent": 60
+      },
+      "typography": {
+        "base_size": 13,
+        "family": "\"Segoe UI Variable\", \"Segoe UI\", Inter, system-ui, sans-serif",
+        "weight": 400
+      },
+      "wallpaper": "fristy://builtin/wallpapers/glass",
+      "widgets": []
+    },
+    {
+      "author": "FRISTY",
+      "cursor_pack": null,
+      "description": "Electric blue glow on midnight navy.",
+      "dock": {
+        "auto_hide": false,
+        "edge": "bottom",
+        "enabled": false,
+        "icon_size": 48,
+        "magnification": 160,
+        "show_on_all_monitors": false,
+        "show_running": true,
+        "spacing": 8,
+        "surface": {
+          "background": "#071330",
+          "blur": 24,
+          "border_color": "#3B82F680",
+          "border_width": 1,
+          "corner_radius": 20,
+          "glow": 20,
+          "glow_color": "#3B82F6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "acrylic",
+          "opacity": 80,
+          "shadow": 16
+        }
+      },
+      "icon_pack": null,
+      "id": "neon-blue",
+      "island": {
+        "collapsed_width": 200,
+        "edge": "top",
+        "enabled": false,
+        "expand_on_hover": true,
+        "expanded_width": 420,
+        "modules": [
+          "media",
+          "cpu",
+          "ram",
+          "microphone",
+          "timer",
+          "notifications"
+        ],
+        "offset_percent": 0,
+        "surface": {
+          "background": "#000000",
+          "blur": 24,
+          "border_color": "#FFFFFF22",
+          "border_width": 1,
+          "corner_radius": 24,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "solid",
+          "opacity": 100,
+          "shadow": 16
+        }
+      },
+      "motion": {
+        "reduce_motion": false,
+        "speed_percent": 100
+      },
+      "name": "Neon Blue",
+      "native": {
+        "accent_color": "#3B82F6",
+        "accent_on_taskbar": null,
+        "accent_on_title_bars": null,
+        "apps_dark_mode": true,
+        "cursor_scheme": null,
+        "sound_scheme": null,
+        "system_dark_mode": true,
+        "taskbar_alignment": null,
+        "taskbar_auto_hide": null,
+        "transparency_effects": null,
+        "wallpaper": null
+      },
+      "palette": {
+        "accent": "#22D3EE",
+        "background": "#030712",
+        "dark_mode": true,
+        "foreground": "#E0F2FE",
+        "primary": "#3B82F6",
+        "secondary": "#06B6D4"
+      },
+      "schema": 1,
+      "sound_pack": null,
+      "start_menu": {
+        "background_image": null,
+        "columns": 6,
+        "enabled": false,
+        "folders": [
+          "Documents",
+          "Downloads",
+          "Pictures"
+        ],
+        "grid": true,
+        "height": 720,
+        "layout": "windows11",
+        "sections": [
+          "search",
+          "pinned",
+          "recent",
+          "fristy_apps",
+          "profile",
+          "power"
+        ],
+        "surface": {
+          "background": "#071330",
+          "blur": 24,
+          "border_color": "#3B82F680",
+          "border_width": 1,
+          "corner_radius": 16,
+          "glow": 20,
+          "glow_color": "#3B82F6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "acrylic",
+          "opacity": 80,
+          "shadow": 16
+        },
+        "width": 640
+      },
+      "taskbar": {
+        "alignment": "center",
+        "auto_hide": false,
+        "clock": {
+          "color": null,
+          "font_size": 12,
+          "show_date": true,
+          "show_seconds": false,
+          "twenty_four_hour": true
+        },
+        "edge": "bottom",
+        "group_windows": true,
+        "height": 48,
+        "hover_animation": "lift",
+        "icon_size": 24,
+        "icon_spacing": 6,
+        "indicator": "pill",
+        "indicator_color": null,
+        "margin": 8,
+        "open_animation": "pop",
+        "show_badges": true,
+        "show_labels": false,
+        "show_on_all_monitors": true,
+        "show_tray": true,
+        "start_button_icon": null,
+        "style": "full_width",
+        "surface": {
+          "background": "#071330",
+          "blur": 24,
+          "border_color": "#3B82F680",
+          "border_width": 1,
+          "corner_radius": 0,
+          "glow": 20,
+          "glow_color": "#3B82F6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "acrylic",
+          "opacity": 80,
+          "shadow": 16
+        },
+        "tray_icon_size": 16,
+        "use_fristy_taskbar": false,
+        "width_percent": 60
+      },
+      "typography": {
+        "base_size": 13,
+        "family": "\"Segoe UI Variable\", \"Segoe UI\", Inter, system-ui, sans-serif",
+        "weight": 400
+      },
+      "wallpaper": "fristy://builtin/wallpapers/neon-blue",
+      "widgets": []
+    },
+    {
+      "author": "FRISTY",
+      "cursor_pack": null,
+      "description": "Low-distraction red/black layout tuned for play; animations trimmed.",
+      "dock": {
+        "auto_hide": false,
+        "edge": "bottom",
+        "enabled": false,
+        "icon_size": 48,
+        "magnification": 160,
+        "show_on_all_monitors": false,
+        "show_running": true,
+        "spacing": 8,
+        "surface": {
+          "background": "#111113",
+          "blur": 24,
+          "border_color": "#EF444455",
+          "border_width": 1,
+          "corner_radius": 6,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "solid",
+          "opacity": 80,
+          "shadow": 16
+        }
+      },
+      "icon_pack": null,
+      "id": "gaming",
+      "island": {
+        "collapsed_width": 200,
+        "edge": "top",
+        "enabled": true,
+        "expand_on_hover": true,
+        "expanded_width": 420,
+        "modules": [
+          "fps",
+          "cpu",
+          "gpu",
+          "ram",
+          "microphone"
+        ],
+        "offset_percent": 0,
+        "surface": {
+          "background": "#000000",
+          "blur": 24,
+          "border_color": "#FFFFFF22",
+          "border_width": 1,
+          "corner_radius": 24,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "solid",
+          "opacity": 100,
+          "shadow": 16
+        }
+      },
+      "motion": {
+        "reduce_motion": false,
+        "speed_percent": 150
+      },
+      "name": "Gaming",
+      "native": {
+        "accent_color": "#EF4444",
+        "accent_on_taskbar": null,
+        "accent_on_title_bars": null,
+        "apps_dark_mode": true,
+        "cursor_scheme": null,
+        "sound_scheme": null,
+        "system_dark_mode": true,
+        "taskbar_alignment": null,
+        "taskbar_auto_hide": null,
+        "transparency_effects": null,
+        "wallpaper": null
+      },
+      "palette": {
+        "accent": "#FACC15",
+        "background": "#09090B",
+        "dark_mode": true,
+        "foreground": "#FAFAFA",
+        "primary": "#EF4444",
+        "secondary": "#F97316"
+      },
+      "schema": 1,
+      "sound_pack": null,
+      "start_menu": {
+        "background_image": null,
+        "columns": 6,
+        "enabled": false,
+        "folders": [
+          "Documents",
+          "Downloads",
+          "Pictures"
+        ],
+        "grid": true,
+        "height": 720,
+        "layout": "windows11",
+        "sections": [
+          "search",
+          "pinned",
+          "recent",
+          "fristy_apps",
+          "profile",
+          "power"
+        ],
+        "surface": {
+          "background": "#111113",
+          "blur": 24,
+          "border_color": "#EF444455",
+          "border_width": 1,
+          "corner_radius": 6,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "solid",
+          "opacity": 80,
+          "shadow": 16
+        },
+        "width": 640
+      },
+      "taskbar": {
+        "alignment": "center",
+        "auto_hide": true,
+        "clock": {
+          "color": null,
+          "font_size": 12,
+          "show_date": true,
+          "show_seconds": false,
+          "twenty_four_hour": true
+        },
+        "edge": "bottom",
+        "group_windows": true,
+        "height": 48,
+        "hover_animation": "lift",
+        "icon_size": 24,
+        "icon_spacing": 6,
+        "indicator": "pill",
+        "indicator_color": null,
+        "margin": 8,
+        "open_animation": "pop",
+        "show_badges": true,
+        "show_labels": false,
+        "show_on_all_monitors": true,
+        "show_tray": true,
+        "start_button_icon": null,
+        "style": "full_width",
+        "surface": {
+          "background": "#111113",
+          "blur": 24,
+          "border_color": "#EF444455",
+          "border_width": 1,
+          "corner_radius": 6,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "solid",
+          "opacity": 80,
+          "shadow": 16
+        },
+        "tray_icon_size": 16,
+        "use_fristy_taskbar": false,
+        "width_percent": 60
+      },
+      "typography": {
+        "base_size": 13,
+        "family": "\"Segoe UI Variable\", \"Segoe UI\", Inter, system-ui, sans-serif",
+        "weight": 400
+      },
+      "wallpaper": "fristy://builtin/wallpapers/gaming",
+      "widgets": []
+    },
+    {
+      "author": "FRISTY",
+      "cursor_pack": null,
+      "description": "Grey bevels and teal desktop, an original homage to 90s desktops.",
+      "dock": {
+        "auto_hide": false,
+        "edge": "bottom",
+        "enabled": false,
+        "icon_size": 48,
+        "magnification": 160,
+        "show_on_all_monitors": false,
+        "show_running": true,
+        "spacing": 8,
+        "surface": {
+          "background": "#C0C0C0",
+          "blur": 0,
+          "border_color": "#FFFFFF",
+          "border_width": 2,
+          "corner_radius": 0,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "solid",
+          "opacity": 100,
+          "shadow": 0
+        }
+      },
+      "icon_pack": null,
+      "id": "retro-windows",
+      "island": {
+        "collapsed_width": 200,
+        "edge": "top",
+        "enabled": false,
+        "expand_on_hover": true,
+        "expanded_width": 420,
+        "modules": [
+          "media",
+          "cpu",
+          "ram",
+          "microphone",
+          "timer",
+          "notifications"
+        ],
+        "offset_percent": 0,
+        "surface": {
+          "background": "#000000",
+          "blur": 24,
+          "border_color": "#FFFFFF22",
+          "border_width": 1,
+          "corner_radius": 24,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "solid",
+          "opacity": 100,
+          "shadow": 16
+        }
+      },
+      "motion": {
+        "reduce_motion": false,
+        "speed_percent": 0
+      },
+      "name": "Retro Windows",
+      "native": {
+        "accent_color": "#000080",
+        "accent_on_taskbar": null,
+        "accent_on_title_bars": null,
+        "apps_dark_mode": false,
+        "cursor_scheme": null,
+        "sound_scheme": null,
+        "system_dark_mode": false,
+        "taskbar_alignment": null,
+        "taskbar_auto_hide": null,
+        "transparency_effects": null,
+        "wallpaper": null
+      },
+      "palette": {
+        "accent": "#C0C0C0",
+        "background": "#C0C0C0",
+        "dark_mode": false,
+        "foreground": "#000000",
+        "primary": "#000080",
+        "secondary": "#008080"
+      },
+      "schema": 1,
+      "sound_pack": null,
+      "start_menu": {
+        "background_image": null,
+        "columns": 6,
+        "enabled": false,
+        "folders": [
+          "Documents",
+          "Downloads",
+          "Pictures"
+        ],
+        "grid": false,
+        "height": 720,
+        "layout": "windows10",
+        "sections": [
+          "search",
+          "pinned",
+          "recent",
+          "fristy_apps",
+          "profile",
+          "power"
+        ],
+        "surface": {
+          "background": "#C0C0C0",
+          "blur": 0,
+          "border_color": "#FFFFFF",
+          "border_width": 2,
+          "corner_radius": 0,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "solid",
+          "opacity": 100,
+          "shadow": 0
+        },
+        "width": 640
+      },
+      "taskbar": {
+        "alignment": "left",
+        "auto_hide": false,
+        "clock": {
+          "color": null,
+          "font_size": 12,
+          "show_date": true,
+          "show_seconds": false,
+          "twenty_four_hour": true
+        },
+        "edge": "bottom",
+        "group_windows": true,
+        "height": 48,
+        "hover_animation": "none",
+        "icon_size": 24,
+        "icon_spacing": 6,
+        "indicator": "pill",
+        "indicator_color": null,
+        "margin": 8,
+        "open_animation": "none",
+        "show_badges": true,
+        "show_labels": true,
+        "show_on_all_monitors": true,
+        "show_tray": true,
+        "start_button_icon": null,
+        "style": "full_width",
+        "surface": {
+          "background": "#C0C0C0",
+          "blur": 0,
+          "border_color": "#FFFFFF",
+          "border_width": 2,
+          "corner_radius": 0,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "solid",
+          "opacity": 100,
+          "shadow": 0
+        },
+        "tray_icon_size": 16,
+        "use_fristy_taskbar": false,
+        "width_percent": 60
+      },
+      "typography": {
+        "base_size": 13,
+        "family": "Tahoma, \"MS Sans Serif\", sans-serif",
+        "weight": 400
+      },
+      "wallpaper": "fristy://builtin/wallpapers/retro-windows",
+      "widgets": []
+    },
+    {
+      "author": "FRISTY",
+      "cursor_pack": null,
+      "description": "Top bar, bottom dock with magnification and a launcher grid.",
+      "dock": {
+        "auto_hide": false,
+        "edge": "bottom",
+        "enabled": true,
+        "icon_size": 48,
+        "magnification": 160,
+        "show_on_all_monitors": false,
+        "show_running": true,
+        "spacing": 8,
+        "surface": {
+          "background": "#141024",
+          "blur": 24,
+          "border_color": "#FFFFFF22",
+          "border_width": 1,
+          "corner_radius": 20,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "blur",
+          "opacity": 40,
+          "shadow": 16
+        }
+      },
+      "icon_pack": null,
+      "id": "mac-inspired",
+      "island": {
+        "collapsed_width": 200,
+        "edge": "top",
+        "enabled": false,
+        "expand_on_hover": true,
+        "expanded_width": 420,
+        "modules": [
+          "media",
+          "cpu",
+          "ram",
+          "microphone",
+          "timer",
+          "notifications"
+        ],
+        "offset_percent": 0,
+        "surface": {
+          "background": "#000000",
+          "blur": 24,
+          "border_color": "#FFFFFF22",
+          "border_width": 1,
+          "corner_radius": 24,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "solid",
+          "opacity": 100,
+          "shadow": 16
+        }
+      },
+      "motion": {
+        "reduce_motion": false,
+        "speed_percent": 100
+      },
+      "name": "macOS Inspired",
+      "native": {
+        "accent_color": "#0A84FF",
+        "accent_on_taskbar": null,
+        "accent_on_title_bars": null,
+        "apps_dark_mode": true,
+        "cursor_scheme": null,
+        "sound_scheme": null,
+        "system_dark_mode": true,
+        "taskbar_alignment": null,
+        "taskbar_auto_hide": true,
+        "transparency_effects": null,
+        "wallpaper": null
+      },
+      "palette": {
+        "accent": "#FF9F0A",
+        "background": "#1C1C1E",
+        "dark_mode": true,
+        "foreground": "#F2F2F7",
+        "primary": "#0A84FF",
+        "secondary": "#5E5CE6"
+      },
+      "schema": 1,
+      "sound_pack": null,
+      "start_menu": {
+        "background_image": null,
+        "columns": 6,
+        "enabled": true,
+        "folders": [
+          "Documents",
+          "Downloads",
+          "Pictures"
+        ],
+        "grid": true,
+        "height": 720,
+        "layout": "launcher",
+        "sections": [
+          "search",
+          "pinned",
+          "recent",
+          "fristy_apps",
+          "profile",
+          "power"
+        ],
+        "surface": {
+          "background": "#141024",
+          "blur": 24,
+          "border_color": "#FFFFFF22",
+          "border_width": 1,
+          "corner_radius": 16,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "acrylic",
+          "opacity": 80,
+          "shadow": 16
+        },
+        "width": 640
+      },
+      "taskbar": {
+        "alignment": "left",
+        "auto_hide": false,
+        "clock": {
+          "color": null,
+          "font_size": 12,
+          "show_date": true,
+          "show_seconds": false,
+          "twenty_four_hour": true
+        },
+        "edge": "top",
+        "group_windows": true,
+        "height": 28,
+        "hover_animation": "lift",
+        "icon_size": 16,
+        "icon_spacing": 6,
+        "indicator": "pill",
+        "indicator_color": null,
+        "margin": 8,
+        "open_animation": "pop",
+        "show_badges": true,
+        "show_labels": false,
+        "show_on_all_monitors": true,
+        "show_tray": true,
+        "start_button_icon": null,
+        "style": "full_width",
+        "surface": {
+          "background": "#141024",
+          "blur": 24,
+          "border_color": "#FFFFFF22",
+          "border_width": 1,
+          "corner_radius": 0,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "blur",
+          "opacity": 55,
+          "shadow": 16
+        },
+        "tray_icon_size": 16,
+        "use_fristy_taskbar": true,
+        "width_percent": 60
+      },
+      "typography": {
+        "base_size": 13,
+        "family": "\"Segoe UI Variable\", \"Segoe UI\", Inter, system-ui, sans-serif",
+        "weight": 400
+      },
+      "wallpaper": "fristy://builtin/wallpapers/mac-inspired",
+      "widgets": []
+    },
+    {
+      "author": "FRISTY",
+      "cursor_pack": null,
+      "description": "Cyan holographic panels with segmented taskbar.",
+      "dock": {
+        "auto_hide": false,
+        "edge": "bottom",
+        "enabled": false,
+        "icon_size": 48,
+        "magnification": 160,
+        "show_on_all_monitors": false,
+        "show_running": true,
+        "spacing": 8,
+        "surface": {
+          "background": "#0B1E33",
+          "blur": 24,
+          "border_color": "#22D3EE66",
+          "border_width": 1,
+          "corner_radius": 10,
+          "glow": 14,
+          "glow_color": "#22D3EE",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "acrylic",
+          "opacity": 70,
+          "shadow": 16
+        }
+      },
+      "icon_pack": null,
+      "id": "futuristic",
+      "island": {
+        "collapsed_width": 200,
+        "edge": "top",
+        "enabled": true,
+        "expand_on_hover": true,
+        "expanded_width": 420,
+        "modules": [
+          "media",
+          "cpu",
+          "ram",
+          "microphone",
+          "timer",
+          "notifications"
+        ],
+        "offset_percent": 0,
+        "surface": {
+          "background": "#000000",
+          "blur": 24,
+          "border_color": "#FFFFFF22",
+          "border_width": 1,
+          "corner_radius": 24,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "solid",
+          "opacity": 100,
+          "shadow": 16
+        }
+      },
+      "motion": {
+        "reduce_motion": false,
+        "speed_percent": 100
+      },
+      "name": "Futuristic",
+      "native": {
+        "accent_color": "#22D3EE",
+        "accent_on_taskbar": null,
+        "accent_on_title_bars": null,
+        "apps_dark_mode": true,
+        "cursor_scheme": null,
+        "sound_scheme": null,
+        "system_dark_mode": true,
+        "taskbar_alignment": null,
+        "taskbar_auto_hide": null,
+        "transparency_effects": null,
+        "wallpaper": null
+      },
+      "palette": {
+        "accent": "#F0ABFC",
+        "background": "#020617",
+        "dark_mode": true,
+        "foreground": "#ECFEFF",
+        "primary": "#22D3EE",
+        "secondary": "#818CF8"
+      },
+      "schema": 1,
+      "sound_pack": null,
+      "start_menu": {
+        "background_image": null,
+        "columns": 6,
+        "enabled": false,
+        "folders": [
+          "Documents",
+          "Downloads",
+          "Pictures"
+        ],
+        "grid": true,
+        "height": 720,
+        "layout": "windows11",
+        "sections": [
+          "search",
+          "pinned",
+          "recent",
+          "fristy_apps",
+          "profile",
+          "power"
+        ],
+        "surface": {
+          "background": "#0B1E33",
+          "blur": 24,
+          "border_color": "#22D3EE66",
+          "border_width": 1,
+          "corner_radius": 10,
+          "glow": 14,
+          "glow_color": "#22D3EE",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "acrylic",
+          "opacity": 70,
+          "shadow": 16
+        },
+        "width": 640
+      },
+      "taskbar": {
+        "alignment": "center",
+        "auto_hide": false,
+        "clock": {
+          "color": null,
+          "font_size": 12,
+          "show_date": true,
+          "show_seconds": false,
+          "twenty_four_hour": true
+        },
+        "edge": "bottom",
+        "group_windows": true,
+        "height": 48,
+        "hover_animation": "lift",
+        "icon_size": 24,
+        "icon_spacing": 6,
+        "indicator": "pill",
+        "indicator_color": null,
+        "margin": 8,
+        "open_animation": "pop",
+        "show_badges": true,
+        "show_labels": false,
+        "show_on_all_monitors": true,
+        "show_tray": true,
+        "start_button_icon": null,
+        "style": "segmented",
+        "surface": {
+          "background": "#0B1E33",
+          "blur": 24,
+          "border_color": "#22D3EE66",
+          "border_width": 1,
+          "corner_radius": 10,
+          "glow": 14,
+          "glow_color": "#22D3EE",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "acrylic",
+          "opacity": 70,
+          "shadow": 16
+        },
+        "tray_icon_size": 16,
+        "use_fristy_taskbar": false,
+        "width_percent": 60
+      },
+      "typography": {
+        "base_size": 13,
+        "family": "\"Segoe UI Variable\", \"Segoe UI\", Inter, system-ui, sans-serif",
+        "weight": 400
+      },
+      "wallpaper": "fristy://builtin/wallpapers/futuristic",
+      "widgets": []
+    },
+    {
+      "author": "FRISTY",
+      "cursor_pack": null,
+      "description": "As little chrome as possible; wallpaper shows through.",
+      "dock": {
+        "auto_hide": false,
+        "edge": "bottom",
+        "enabled": false,
+        "icon_size": 48,
+        "magnification": 160,
+        "show_on_all_monitors": false,
+        "show_running": true,
+        "spacing": 8,
+        "surface": {
+          "background": "#141024",
+          "blur": 0,
+          "border_color": "#FFFFFF22",
+          "border_width": 0,
+          "corner_radius": 20,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "transparent",
+          "opacity": 0,
+          "shadow": 0
+        }
+      },
+      "icon_pack": null,
+      "id": "transparent",
+      "island": {
+        "collapsed_width": 200,
+        "edge": "top",
+        "enabled": false,
+        "expand_on_hover": true,
+        "expanded_width": 420,
+        "modules": [
+          "media",
+          "cpu",
+          "ram",
+          "microphone",
+          "timer",
+          "notifications"
+        ],
+        "offset_percent": 0,
+        "surface": {
+          "background": "#000000",
+          "blur": 24,
+          "border_color": "#FFFFFF22",
+          "border_width": 1,
+          "corner_radius": 24,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "solid",
+          "opacity": 100,
+          "shadow": 16
+        }
+      },
+      "motion": {
+        "reduce_motion": false,
+        "speed_percent": 100
+      },
+      "name": "Transparent",
+      "native": {
+        "accent_color": "#FFFFFF",
+        "accent_on_taskbar": null,
+        "accent_on_title_bars": null,
+        "apps_dark_mode": true,
+        "cursor_scheme": null,
+        "sound_scheme": null,
+        "system_dark_mode": true,
+        "taskbar_alignment": null,
+        "taskbar_auto_hide": null,
+        "transparency_effects": true,
+        "wallpaper": null
+      },
+      "palette": {
+        "accent": "#38BDF8",
+        "background": "#111827",
+        "dark_mode": true,
+        "foreground": "#FFFFFF",
+        "primary": "#FFFFFF",
+        "secondary": "#E5E7EB"
+      },
+      "schema": 1,
+      "sound_pack": null,
+      "start_menu": {
+        "background_image": null,
+        "columns": 6,
+        "enabled": false,
+        "folders": [
+          "Documents",
+          "Downloads",
+          "Pictures"
+        ],
+        "grid": true,
+        "height": 720,
+        "layout": "windows11",
+        "sections": [
+          "search",
+          "pinned",
+          "recent",
+          "fristy_apps",
+          "profile",
+          "power"
+        ],
+        "surface": {
+          "background": "#141024",
+          "blur": 0,
+          "border_color": "#FFFFFF22",
+          "border_width": 0,
+          "corner_radius": 16,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "transparent",
+          "opacity": 0,
+          "shadow": 0
+        },
+        "width": 640
+      },
+      "taskbar": {
+        "alignment": "center",
+        "auto_hide": false,
+        "clock": {
+          "color": null,
+          "font_size": 12,
+          "show_date": true,
+          "show_seconds": false,
+          "twenty_four_hour": true
+        },
+        "edge": "bottom",
+        "group_windows": true,
+        "height": 48,
+        "hover_animation": "lift",
+        "icon_size": 24,
+        "icon_spacing": 6,
+        "indicator": "pill",
+        "indicator_color": null,
+        "margin": 8,
+        "open_animation": "pop",
+        "show_badges": true,
+        "show_labels": false,
+        "show_on_all_monitors": true,
+        "show_tray": true,
+        "start_button_icon": null,
+        "style": "full_width",
+        "surface": {
+          "background": "#141024",
+          "blur": 0,
+          "border_color": "#FFFFFF22",
+          "border_width": 0,
+          "corner_radius": 0,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "transparent",
+          "opacity": 0,
+          "shadow": 0
+        },
+        "tray_icon_size": 16,
+        "use_fristy_taskbar": false,
+        "width_percent": 60
+      },
+      "typography": {
+        "base_size": 13,
+        "family": "\"Segoe UI Variable\", \"Segoe UI\", Inter, system-ui, sans-serif",
+        "weight": 400
+      },
+      "wallpaper": "fristy://builtin/wallpapers/transparent",
+      "widgets": []
+    },
+    {
+      "author": "FRISTY",
+      "cursor_pack": null,
+      "description": "Deep indigo for late-night work.",
+      "dock": {
+        "auto_hide": false,
+        "edge": "bottom",
+        "enabled": false,
+        "icon_size": 48,
+        "magnification": 160,
+        "show_on_all_monitors": false,
+        "show_running": true,
+        "spacing": 8,
+        "surface": {
+          "background": "#12172E",
+          "blur": 24,
+          "border_color": "#FFFFFF22",
+          "border_width": 1,
+          "corner_radius": 20,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "acrylic",
+          "opacity": 90,
+          "shadow": 16
+        }
+      },
+      "icon_pack": null,
+      "id": "midnight",
+      "island": {
+        "collapsed_width": 200,
+        "edge": "top",
+        "enabled": false,
+        "expand_on_hover": true,
+        "expanded_width": 420,
+        "modules": [
+          "media",
+          "cpu",
+          "ram",
+          "microphone",
+          "timer",
+          "notifications"
+        ],
+        "offset_percent": 0,
+        "surface": {
+          "background": "#000000",
+          "blur": 24,
+          "border_color": "#FFFFFF22",
+          "border_width": 1,
+          "corner_radius": 24,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "solid",
+          "opacity": 100,
+          "shadow": 16
+        }
+      },
+      "motion": {
+        "reduce_motion": false,
+        "speed_percent": 100
+      },
+      "name": "Midnight",
+      "native": {
+        "accent_color": "#6366F1",
+        "accent_on_taskbar": null,
+        "accent_on_title_bars": null,
+        "apps_dark_mode": true,
+        "cursor_scheme": null,
+        "sound_scheme": null,
+        "system_dark_mode": true,
+        "taskbar_alignment": null,
+        "taskbar_auto_hide": null,
+        "transparency_effects": null,
+        "wallpaper": null
+      },
+      "palette": {
+        "accent": "#38BDF8",
+        "background": "#0B1020",
+        "dark_mode": true,
+        "foreground": "#E0E7FF",
+        "primary": "#6366F1",
+        "secondary": "#8B5CF6"
+      },
+      "schema": 1,
+      "sound_pack": null,
+      "start_menu": {
+        "background_image": null,
+        "columns": 6,
+        "enabled": false,
+        "folders": [
+          "Documents",
+          "Downloads",
+          "Pictures"
+        ],
+        "grid": true,
+        "height": 720,
+        "layout": "windows11",
+        "sections": [
+          "search",
+          "pinned",
+          "recent",
+          "fristy_apps",
+          "profile",
+          "power"
+        ],
+        "surface": {
+          "background": "#12172E",
+          "blur": 24,
+          "border_color": "#FFFFFF22",
+          "border_width": 1,
+          "corner_radius": 16,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "acrylic",
+          "opacity": 90,
+          "shadow": 16
+        },
+        "width": 640
+      },
+      "taskbar": {
+        "alignment": "center",
+        "auto_hide": false,
+        "clock": {
+          "color": null,
+          "font_size": 12,
+          "show_date": true,
+          "show_seconds": false,
+          "twenty_four_hour": true
+        },
+        "edge": "bottom",
+        "group_windows": true,
+        "height": 48,
+        "hover_animation": "lift",
+        "icon_size": 24,
+        "icon_spacing": 6,
+        "indicator": "pill",
+        "indicator_color": null,
+        "margin": 8,
+        "open_animation": "pop",
+        "show_badges": true,
+        "show_labels": false,
+        "show_on_all_monitors": true,
+        "show_tray": true,
+        "start_button_icon": null,
+        "style": "full_width",
+        "surface": {
+          "background": "#12172E",
+          "blur": 24,
+          "border_color": "#FFFFFF22",
+          "border_width": 1,
+          "corner_radius": 0,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "acrylic",
+          "opacity": 90,
+          "shadow": 16
+        },
+        "tray_icon_size": 16,
+        "use_fristy_taskbar": false,
+        "width_percent": 60
+      },
+      "typography": {
+        "base_size": 13,
+        "family": "\"Segoe UI Variable\", \"Segoe UI\", Inter, system-ui, sans-serif",
+        "weight": 400
+      },
+      "wallpaper": "fristy://builtin/wallpapers/midnight",
+      "widgets": []
+    },
+    {
+      "author": "FRISTY",
+      "cursor_pack": null,
+      "description": "Neutral greys, left-aligned taskbar, no glow.",
+      "dock": {
+        "auto_hide": false,
+        "edge": "bottom",
+        "enabled": false,
+        "icon_size": 48,
+        "magnification": 160,
+        "show_on_all_monitors": false,
+        "show_running": true,
+        "spacing": 8,
+        "surface": {
+          "background": "#F8FAFC",
+          "blur": 24,
+          "border_color": "#0F172A1A",
+          "border_width": 1,
+          "corner_radius": 8,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "mica",
+          "opacity": 92,
+          "shadow": 16
+        }
+      },
+      "icon_pack": null,
+      "id": "clean-professional",
+      "island": {
+        "collapsed_width": 200,
+        "edge": "top",
+        "enabled": false,
+        "expand_on_hover": true,
+        "expanded_width": 420,
+        "modules": [
+          "media",
+          "cpu",
+          "ram",
+          "microphone",
+          "timer",
+          "notifications"
+        ],
+        "offset_percent": 0,
+        "surface": {
+          "background": "#000000",
+          "blur": 24,
+          "border_color": "#FFFFFF22",
+          "border_width": 1,
+          "corner_radius": 24,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "solid",
+          "opacity": 100,
+          "shadow": 16
+        }
+      },
+      "motion": {
+        "reduce_motion": false,
+        "speed_percent": 100
+      },
+      "name": "Clean Professional",
+      "native": {
+        "accent_color": "#2563EB",
+        "accent_on_taskbar": null,
+        "accent_on_title_bars": null,
+        "apps_dark_mode": false,
+        "cursor_scheme": null,
+        "sound_scheme": null,
+        "system_dark_mode": false,
+        "taskbar_alignment": "left",
+        "taskbar_auto_hide": null,
+        "transparency_effects": null,
+        "wallpaper": null
+      },
+      "palette": {
+        "accent": "#0EA5E9",
+        "background": "#F1F5F9",
+        "dark_mode": false,
+        "foreground": "#0F172A",
+        "primary": "#2563EB",
+        "secondary": "#475569"
+      },
+      "schema": 1,
+      "sound_pack": null,
+      "start_menu": {
+        "background_image": null,
+        "columns": 6,
+        "enabled": false,
+        "folders": [
+          "Documents",
+          "Downloads",
+          "Pictures"
+        ],
+        "grid": true,
+        "height": 720,
+        "layout": "windows11",
+        "sections": [
+          "search",
+          "pinned",
+          "recent",
+          "fristy_apps",
+          "profile",
+          "power"
+        ],
+        "surface": {
+          "background": "#F8FAFC",
+          "blur": 24,
+          "border_color": "#0F172A1A",
+          "border_width": 1,
+          "corner_radius": 8,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "mica",
+          "opacity": 92,
+          "shadow": 16
+        },
+        "width": 640
+      },
+      "taskbar": {
+        "alignment": "left",
+        "auto_hide": false,
+        "clock": {
+          "color": null,
+          "font_size": 12,
+          "show_date": true,
+          "show_seconds": false,
+          "twenty_four_hour": true
+        },
+        "edge": "bottom",
+        "group_windows": true,
+        "height": 48,
+        "hover_animation": "lift",
+        "icon_size": 24,
+        "icon_spacing": 6,
+        "indicator": "pill",
+        "indicator_color": null,
+        "margin": 8,
+        "open_animation": "pop",
+        "show_badges": true,
+        "show_labels": false,
+        "show_on_all_monitors": true,
+        "show_tray": true,
+        "start_button_icon": null,
+        "style": "full_width",
+        "surface": {
+          "background": "#F8FAFC",
+          "blur": 24,
+          "border_color": "#0F172A1A",
+          "border_width": 1,
+          "corner_radius": 8,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "mica",
+          "opacity": 92,
+          "shadow": 16
+        },
+        "tray_icon_size": 16,
+        "use_fristy_taskbar": false,
+        "width_percent": 60
+      },
+      "typography": {
+        "base_size": 13,
+        "family": "\"Segoe UI Variable\", \"Segoe UI\", Inter, system-ui, sans-serif",
+        "weight": 400
+      },
+      "wallpaper": "fristy://builtin/wallpapers/clean-professional",
+      "widgets": []
+    },
+    {
+      "author": "FRISTY",
+      "cursor_pack": null,
+      "description": "Animated rainbow accents. Animations pause in games automatically.",
+      "dock": {
+        "auto_hide": false,
+        "edge": "bottom",
+        "enabled": false,
+        "icon_size": 48,
+        "magnification": 160,
+        "show_on_all_monitors": false,
+        "show_running": true,
+        "spacing": 8,
+        "surface": {
+          "background": "#141024",
+          "blur": 24,
+          "border_color": "#FFFFFF22",
+          "border_width": 1,
+          "corner_radius": 20,
+          "glow": 24,
+          "glow_color": "#FF0080",
+          "gradient": {
+            "angle": 90,
+            "from": "#FF008055",
+            "to": "#00FFFF55"
+          },
+          "material": "gradient",
+          "opacity": 80,
+          "shadow": 16
+        }
+      },
+      "icon_pack": null,
+      "id": "rgb-gaming",
+      "island": {
+        "collapsed_width": 200,
+        "edge": "top",
+        "enabled": true,
+        "expand_on_hover": true,
+        "expanded_width": 420,
+        "modules": [
+          "fps",
+          "gpu",
+          "media"
+        ],
+        "offset_percent": 0,
+        "surface": {
+          "background": "#000000",
+          "blur": 24,
+          "border_color": "#FFFFFF22",
+          "border_width": 1,
+          "corner_radius": 24,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "solid",
+          "opacity": 100,
+          "shadow": 16
+        }
+      },
+      "motion": {
+        "reduce_motion": false,
+        "speed_percent": 100
+      },
+      "name": "RGB Gaming",
+      "native": {
+        "accent_color": "#FF0080",
+        "accent_on_taskbar": null,
+        "accent_on_title_bars": null,
+        "apps_dark_mode": true,
+        "cursor_scheme": null,
+        "sound_scheme": null,
+        "system_dark_mode": true,
+        "taskbar_alignment": null,
+        "taskbar_auto_hide": null,
+        "transparency_effects": null,
+        "wallpaper": null
+      },
+      "palette": {
+        "accent": "#80FF00",
+        "background": "#050505",
+        "dark_mode": true,
+        "foreground": "#FFFFFF",
+        "primary": "#FF0080",
+        "secondary": "#00FFFF"
+      },
+      "schema": 1,
+      "sound_pack": null,
+      "start_menu": {
+        "background_image": null,
+        "columns": 6,
+        "enabled": false,
+        "folders": [
+          "Documents",
+          "Downloads",
+          "Pictures"
+        ],
+        "grid": true,
+        "height": 720,
+        "layout": "windows11",
+        "sections": [
+          "search",
+          "pinned",
+          "recent",
+          "fristy_apps",
+          "profile",
+          "power"
+        ],
+        "surface": {
+          "background": "#141024",
+          "blur": 24,
+          "border_color": "#FFFFFF22",
+          "border_width": 1,
+          "corner_radius": 16,
+          "glow": 24,
+          "glow_color": "#FF0080",
+          "gradient": {
+            "angle": 90,
+            "from": "#FF008055",
+            "to": "#00FFFF55"
+          },
+          "material": "gradient",
+          "opacity": 80,
+          "shadow": 16
+        },
+        "width": 640
+      },
+      "taskbar": {
+        "alignment": "center",
+        "auto_hide": false,
+        "clock": {
+          "color": null,
+          "font_size": 12,
+          "show_date": true,
+          "show_seconds": false,
+          "twenty_four_hour": true
+        },
+        "edge": "bottom",
+        "group_windows": true,
+        "height": 48,
+        "hover_animation": "bounce",
+        "icon_size": 24,
+        "icon_spacing": 6,
+        "indicator": "pill",
+        "indicator_color": null,
+        "margin": 8,
+        "open_animation": "pop",
+        "show_badges": true,
+        "show_labels": false,
+        "show_on_all_monitors": true,
+        "show_tray": true,
+        "start_button_icon": null,
+        "style": "full_width",
+        "surface": {
+          "background": "#141024",
+          "blur": 24,
+          "border_color": "#FFFFFF22",
+          "border_width": 1,
+          "corner_radius": 0,
+          "glow": 24,
+          "glow_color": "#FF0080",
+          "gradient": {
+            "angle": 90,
+            "from": "#FF008055",
+            "to": "#00FFFF55"
+          },
+          "material": "gradient",
+          "opacity": 80,
+          "shadow": 16
+        },
+        "tray_icon_size": 16,
+        "use_fristy_taskbar": false,
+        "width_percent": 60
+      },
+      "typography": {
+        "base_size": 13,
+        "family": "\"Segoe UI Variable\", \"Segoe UI\", Inter, system-ui, sans-serif",
+        "weight": 400
+      },
+      "wallpaper": "fristy://builtin/wallpapers/rgb-gaming",
+      "widgets": []
+    },
+    {
+      "author": "FRISTY",
+      "cursor_pack": null,
+      "description": "Start from sensible defaults and make it yours.",
+      "dock": {
+        "auto_hide": false,
+        "edge": "bottom",
+        "enabled": false,
+        "icon_size": 48,
+        "magnification": 160,
+        "show_on_all_monitors": false,
+        "show_running": true,
+        "spacing": 8,
+        "surface": {
+          "background": "#141024",
+          "blur": 24,
+          "border_color": "#FFFFFF22",
+          "border_width": 1,
+          "corner_radius": 20,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "acrylic",
+          "opacity": 80,
+          "shadow": 16
+        }
+      },
+      "icon_pack": null,
+      "id": "custom",
+      "island": {
+        "collapsed_width": 200,
+        "edge": "top",
+        "enabled": false,
+        "expand_on_hover": true,
+        "expanded_width": 420,
+        "modules": [
+          "media",
+          "cpu",
+          "ram",
+          "microphone",
+          "timer",
+          "notifications"
+        ],
+        "offset_percent": 0,
+        "surface": {
+          "background": "#000000",
+          "blur": 24,
+          "border_color": "#FFFFFF22",
+          "border_width": 1,
+          "corner_radius": 24,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "solid",
+          "opacity": 100,
+          "shadow": 16
+        }
+      },
+      "motion": {
+        "reduce_motion": false,
+        "speed_percent": 100
+      },
+      "name": "Custom User Theme",
+      "native": {
+        "accent_color": null,
+        "accent_on_taskbar": null,
+        "accent_on_title_bars": null,
+        "apps_dark_mode": null,
+        "cursor_scheme": null,
+        "sound_scheme": null,
+        "system_dark_mode": null,
+        "taskbar_alignment": null,
+        "taskbar_auto_hide": null,
+        "transparency_effects": null,
+        "wallpaper": null
+      },
+      "palette": {
+        "accent": "#A855F7",
+        "background": "#0B0814",
+        "dark_mode": true,
+        "foreground": "#F5F3FF",
+        "primary": "#7C3AED",
+        "secondary": "#0EA5E9"
+      },
+      "schema": 1,
+      "sound_pack": null,
+      "start_menu": {
+        "background_image": null,
+        "columns": 6,
+        "enabled": false,
+        "folders": [
+          "Documents",
+          "Downloads",
+          "Pictures"
+        ],
+        "grid": true,
+        "height": 720,
+        "layout": "windows11",
+        "sections": [
+          "search",
+          "pinned",
+          "recent",
+          "fristy_apps",
+          "profile",
+          "power"
+        ],
+        "surface": {
+          "background": "#141024",
+          "blur": 24,
+          "border_color": "#FFFFFF22",
+          "border_width": 1,
+          "corner_radius": 16,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "acrylic",
+          "opacity": 80,
+          "shadow": 16
+        },
+        "width": 640
+      },
+      "taskbar": {
+        "alignment": "center",
+        "auto_hide": false,
+        "clock": {
+          "color": null,
+          "font_size": 12,
+          "show_date": true,
+          "show_seconds": false,
+          "twenty_four_hour": true
+        },
+        "edge": "bottom",
+        "group_windows": true,
+        "height": 48,
+        "hover_animation": "lift",
+        "icon_size": 24,
+        "icon_spacing": 6,
+        "indicator": "pill",
+        "indicator_color": null,
+        "margin": 8,
+        "open_animation": "pop",
+        "show_badges": true,
+        "show_labels": false,
+        "show_on_all_monitors": true,
+        "show_tray": true,
+        "start_button_icon": null,
+        "style": "full_width",
+        "surface": {
+          "background": "#141024",
+          "blur": 24,
+          "border_color": "#FFFFFF22",
+          "border_width": 1,
+          "corner_radius": 0,
+          "glow": 0,
+          "glow_color": "#8B5CF6",
+          "gradient": {
+            "angle": 135,
+            "from": "#2E1065",
+            "to": "#0F0A1E"
+          },
+          "material": "acrylic",
+          "opacity": 80,
+          "shadow": 16
+        },
+        "tray_icon_size": 16,
+        "use_fristy_taskbar": false,
+        "width_percent": 60
+      },
+      "typography": {
+        "base_size": 13,
+        "family": "\"Segoe UI Variable\", \"Segoe UI\", Inter, system-ui, sans-serif",
+        "weight": 400
+      },
+      "wallpaper": "fristy://builtin/wallpapers/custom",
+      "widgets": []
+    }
+  ],
+  "profiles": [
+    {
+      "fristy_integrations": [],
+      "gaming_mode": true,
+      "icon": "gamepad",
+      "id": "gaming",
+      "name": "Gaming",
+      "notifications": {
+        "allow_list": [
+          "fristy.antivirus"
+        ],
+        "do_not_disturb": true,
+        "mute_sounds": true,
+        "show_banners": false
+      },
+      "pinned_apps": [],
+      "sound_volume_percent": 100,
+      "theme": {
+        "author": "FRISTY",
+        "cursor_pack": null,
+        "description": "Low-distraction red/black layout tuned for play; animations trimmed.",
+        "dock": {
+          "auto_hide": false,
+          "edge": "bottom",
+          "enabled": false,
+          "icon_size": 48,
+          "magnification": 160,
+          "show_on_all_monitors": false,
+          "show_running": true,
+          "spacing": 8,
+          "surface": {
+            "background": "#111113",
+            "blur": 24,
+            "border_color": "#EF444455",
+            "border_width": 1,
+            "corner_radius": 6,
+            "glow": 0,
+            "glow_color": "#8B5CF6",
+            "gradient": {
+              "angle": 135,
+              "from": "#2E1065",
+              "to": "#0F0A1E"
+            },
+            "material": "solid",
+            "opacity": 80,
+            "shadow": 16
+          }
+        },
+        "icon_pack": null,
+        "id": "gaming",
+        "island": {
+          "collapsed_width": 200,
+          "edge": "top",
+          "enabled": true,
+          "expand_on_hover": true,
+          "expanded_width": 420,
+          "modules": [
+            "fps",
+            "cpu",
+            "gpu",
+            "ram",
+            "microphone"
+          ],
+          "offset_percent": 0,
+          "surface": {
+            "background": "#000000",
+            "blur": 24,
+            "border_color": "#FFFFFF22",
+            "border_width": 1,
+            "corner_radius": 24,
+            "glow": 0,
+            "glow_color": "#8B5CF6",
+            "gradient": {
+              "angle": 135,
+              "from": "#2E1065",
+              "to": "#0F0A1E"
+            },
+            "material": "solid",
+            "opacity": 100,
+            "shadow": 16
+          }
+        },
+        "motion": {
+          "reduce_motion": false,
+          "speed_percent": 150
+        },
+        "name": "Gaming",
+        "native": {
+          "accent_color": "#EF4444",
+          "accent_on_taskbar": null,
+          "accent_on_title_bars": null,
+          "apps_dark_mode": true,
+          "cursor_scheme": null,
+          "sound_scheme": null,
+          "system_dark_mode": true,
+          "taskbar_alignment": null,
+          "taskbar_auto_hide": null,
+          "transparency_effects": null,
+          "wallpaper": null
+        },
+        "palette": {
+          "accent": "#FACC15",
+          "background": "#09090B",
+          "dark_mode": true,
+          "foreground": "#FAFAFA",
+          "primary": "#EF4444",
+          "secondary": "#F97316"
+        },
+        "schema": 1,
+        "sound_pack": null,
+        "start_menu": {
+          "background_image": null,
+          "columns": 6,
+          "enabled": false,
+          "folders": [
+            "Documents",
+            "Downloads",
+            "Pictures"
+          ],
+          "grid": true,
+          "height": 720,
+          "layout": "windows11",
+          "sections": [
+            "search",
+            "pinned",
+            "recent",
+            "fristy_apps",
+            "profile",
+            "power"
+          ],
+          "surface": {
+            "background": "#111113",
+            "blur": 24,
+            "border_color": "#EF444455",
+            "border_width": 1,
+            "corner_radius": 6,
+            "glow": 0,
+            "glow_color": "#8B5CF6",
+            "gradient": {
+              "angle": 135,
+              "from": "#2E1065",
+              "to": "#0F0A1E"
+            },
+            "material": "solid",
+            "opacity": 80,
+            "shadow": 16
+          },
+          "width": 640
+        },
+        "taskbar": {
+          "alignment": "center",
+          "auto_hide": true,
+          "clock": {
+            "color": null,
+            "font_size": 12,
+            "show_date": true,
+            "show_seconds": false,
+            "twenty_four_hour": true
+          },
+          "edge": "bottom",
+          "group_windows": true,
+          "height": 48,
+          "hover_animation": "lift",
+          "icon_size": 24,
+          "icon_spacing": 6,
+          "indicator": "pill",
+          "indicator_color": null,
+          "margin": 8,
+          "open_animation": "pop",
+          "show_badges": true,
+          "show_labels": false,
+          "show_on_all_monitors": true,
+          "show_tray": true,
+          "start_button_icon": null,
+          "style": "full_width",
+          "surface": {
+            "background": "#111113",
+            "blur": 24,
+            "border_color": "#EF444455",
+            "border_width": 1,
+            "corner_radius": 6,
+            "glow": 0,
+            "glow_color": "#8B5CF6",
+            "gradient": {
+              "angle": 135,
+              "from": "#2E1065",
+              "to": "#0F0A1E"
+            },
+            "material": "solid",
+            "opacity": 80,
+            "shadow": 16
+          },
+          "tray_icon_size": 16,
+          "use_fristy_taskbar": false,
+          "width_percent": 60
+        },
+        "typography": {
+          "base_size": 13,
+          "family": "\"Segoe UI Variable\", \"Segoe UI\", Inter, system-ui, sans-serif",
+          "weight": 400
+        },
+        "wallpaper": "fristy://builtin/wallpapers/gaming",
+        "widgets": []
+      },
+      "window_layout": []
+    },
+    {
+      "fristy_integrations": [],
+      "gaming_mode": false,
+      "icon": "code",
+      "id": "programming",
+      "name": "Programming",
+      "notifications": {
+        "allow_list": [],
+        "do_not_disturb": false,
+        "mute_sounds": false,
+        "show_banners": true
+      },
+      "pinned_apps": [],
+      "sound_volume_percent": 100,
+      "theme": {
+        "author": "FRISTY",
+        "cursor_pack": null,
+        "description": "Deep indigo for late-night work.",
+        "dock": {
+          "auto_hide": false,
+          "edge": "bottom",
+          "enabled": false,
+          "icon_size": 48,
+          "magnification": 160,
+          "show_on_all_monitors": false,
+          "show_running": true,
+          "spacing": 8,
+          "surface": {
+            "background": "#12172E",
+            "blur": 24,
+            "border_color": "#FFFFFF22",
+            "border_width": 1,
+            "corner_radius": 20,
+            "glow": 0,
+            "glow_color": "#8B5CF6",
+            "gradient": {
+              "angle": 135,
+              "from": "#2E1065",
+              "to": "#0F0A1E"
+            },
+            "material": "acrylic",
+            "opacity": 90,
+            "shadow": 16
+          }
+        },
+        "icon_pack": null,
+        "id": "midnight",
+        "island": {
+          "collapsed_width": 200,
+          "edge": "top",
+          "enabled": false,
+          "expand_on_hover": true,
+          "expanded_width": 420,
+          "modules": [
+            "media",
+            "cpu",
+            "ram",
+            "microphone",
+            "timer",
+            "notifications"
+          ],
+          "offset_percent": 0,
+          "surface": {
+            "background": "#000000",
+            "blur": 24,
+            "border_color": "#FFFFFF22",
+            "border_width": 1,
+            "corner_radius": 24,
+            "glow": 0,
+            "glow_color": "#8B5CF6",
+            "gradient": {
+              "angle": 135,
+              "from": "#2E1065",
+              "to": "#0F0A1E"
+            },
+            "material": "solid",
+            "opacity": 100,
+            "shadow": 16
+          }
+        },
+        "motion": {
+          "reduce_motion": false,
+          "speed_percent": 100
+        },
+        "name": "Midnight",
+        "native": {
+          "accent_color": "#6366F1",
+          "accent_on_taskbar": null,
+          "accent_on_title_bars": null,
+          "apps_dark_mode": true,
+          "cursor_scheme": null,
+          "sound_scheme": null,
+          "system_dark_mode": true,
+          "taskbar_alignment": null,
+          "taskbar_auto_hide": null,
+          "transparency_effects": null,
+          "wallpaper": null
+        },
+        "palette": {
+          "accent": "#38BDF8",
+          "background": "#0B1020",
+          "dark_mode": true,
+          "foreground": "#E0E7FF",
+          "primary": "#6366F1",
+          "secondary": "#8B5CF6"
+        },
+        "schema": 1,
+        "sound_pack": null,
+        "start_menu": {
+          "background_image": null,
+          "columns": 6,
+          "enabled": false,
+          "folders": [
+            "Documents",
+            "Downloads",
+            "Pictures"
+          ],
+          "grid": true,
+          "height": 720,
+          "layout": "windows11",
+          "sections": [
+            "search",
+            "pinned",
+            "recent",
+            "fristy_apps",
+            "profile",
+            "power"
+          ],
+          "surface": {
+            "background": "#12172E",
+            "blur": 24,
+            "border_color": "#FFFFFF22",
+            "border_width": 1,
+            "corner_radius": 16,
+            "glow": 0,
+            "glow_color": "#8B5CF6",
+            "gradient": {
+              "angle": 135,
+              "from": "#2E1065",
+              "to": "#0F0A1E"
+            },
+            "material": "acrylic",
+            "opacity": 90,
+            "shadow": 16
+          },
+          "width": 640
+        },
+        "taskbar": {
+          "alignment": "center",
+          "auto_hide": false,
+          "clock": {
+            "color": null,
+            "font_size": 12,
+            "show_date": true,
+            "show_seconds": false,
+            "twenty_four_hour": true
+          },
+          "edge": "bottom",
+          "group_windows": true,
+          "height": 48,
+          "hover_animation": "lift",
+          "icon_size": 24,
+          "icon_spacing": 6,
+          "indicator": "pill",
+          "indicator_color": null,
+          "margin": 8,
+          "open_animation": "pop",
+          "show_badges": true,
+          "show_labels": false,
+          "show_on_all_monitors": true,
+          "show_tray": true,
+          "start_button_icon": null,
+          "style": "full_width",
+          "surface": {
+            "background": "#12172E",
+            "blur": 24,
+            "border_color": "#FFFFFF22",
+            "border_width": 1,
+            "corner_radius": 0,
+            "glow": 0,
+            "glow_color": "#8B5CF6",
+            "gradient": {
+              "angle": 135,
+              "from": "#2E1065",
+              "to": "#0F0A1E"
+            },
+            "material": "acrylic",
+            "opacity": 90,
+            "shadow": 16
+          },
+          "tray_icon_size": 16,
+          "use_fristy_taskbar": false,
+          "width_percent": 60
+        },
+        "typography": {
+          "base_size": 13,
+          "family": "\"Segoe UI Variable\", \"Segoe UI\", Inter, system-ui, sans-serif",
+          "weight": 400
+        },
+        "wallpaper": "fristy://builtin/wallpapers/midnight",
+        "widgets": []
+      },
+      "window_layout": [
+        {
+          "exe": "code.exe",
+          "h": 100.0,
+          "monitor": 0,
+          "w": 66.0,
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "exe": "WindowsTerminal.exe",
+          "h": 100.0,
+          "monitor": 0,
+          "w": 34.0,
+          "x": 66.0,
+          "y": 0.0
+        }
+      ]
+    },
+    {
+      "fristy_integrations": [],
+      "gaming_mode": false,
+      "icon": "book",
+      "id": "school",
+      "name": "School",
+      "notifications": {
+        "allow_list": [],
+        "do_not_disturb": false,
+        "mute_sounds": false,
+        "show_banners": true
+      },
+      "pinned_apps": [],
+      "sound_volume_percent": 100,
+      "theme": {
+        "author": "FRISTY",
+        "cursor_pack": null,
+        "description": "Bright, quiet and uncluttered.",
+        "dock": {
+          "auto_hide": false,
+          "edge": "bottom",
+          "enabled": false,
+          "icon_size": 48,
+          "magnification": 160,
+          "show_on_all_monitors": false,
+          "show_running": true,
+          "spacing": 8,
+          "surface": {
+            "background": "#FFFFFF",
+            "blur": 24,
+            "border_color": "#00000014",
+            "border_width": 1,
+            "corner_radius": 20,
+            "glow": 0,
+            "glow_color": "#8B5CF6",
+            "gradient": {
+              "angle": 135,
+              "from": "#2E1065",
+              "to": "#0F0A1E"
+            },
+            "material": "acrylic",
+            "opacity": 88,
+            "shadow": 10
+          }
+        },
+        "icon_pack": null,
+        "id": "minimal-white",
+        "island": {
+          "collapsed_width": 200,
+          "edge": "top",
+          "enabled": false,
+          "expand_on_hover": true,
+          "expanded_width": 420,
+          "modules": [
+            "media",
+            "cpu",
+            "ram",
+            "microphone",
+            "timer",
+            "notifications"
+          ],
+          "offset_percent": 0,
+          "surface": {
+            "background": "#000000",
+            "blur": 24,
+            "border_color": "#FFFFFF22",
+            "border_width": 1,
+            "corner_radius": 24,
+            "glow": 0,
+            "glow_color": "#8B5CF6",
+            "gradient": {
+              "angle": 135,
+              "from": "#2E1065",
+              "to": "#0F0A1E"
+            },
+            "material": "solid",
+            "opacity": 100,
+            "shadow": 16
+          }
+        },
+        "motion": {
+          "reduce_motion": false,
+          "speed_percent": 100
+        },
+        "name": "Minimal White",
+        "native": {
+          "accent_color": "#111827",
+          "accent_on_taskbar": null,
+          "accent_on_title_bars": null,
+          "apps_dark_mode": false,
+          "cursor_scheme": null,
+          "sound_scheme": null,
+          "system_dark_mode": false,
+          "taskbar_alignment": null,
+          "taskbar_auto_hide": null,
+          "transparency_effects": null,
+          "wallpaper": null
+        },
+        "palette": {
+          "accent": "#2563EB",
+          "background": "#FAFAFA",
+          "dark_mode": false,
+          "foreground": "#111827",
+          "primary": "#111827",
+          "secondary": "#6B7280"
+        },
+        "schema": 1,
+        "sound_pack": null,
+        "start_menu": {
+          "background_image": null,
+          "columns": 6,
+          "enabled": false,
+          "folders": [
+            "Documents",
+            "Downloads",
+            "Pictures"
+          ],
+          "grid": true,
+          "height": 720,
+          "layout": "windows11",
+          "sections": [
+            "search",
+            "pinned",
+            "recent",
+            "fristy_apps",
+            "profile",
+            "power"
+          ],
+          "surface": {
+            "background": "#FFFFFF",
+            "blur": 24,
+            "border_color": "#00000014",
+            "border_width": 1,
+            "corner_radius": 16,
+            "glow": 0,
+            "glow_color": "#8B5CF6",
+            "gradient": {
+              "angle": 135,
+              "from": "#2E1065",
+              "to": "#0F0A1E"
+            },
+            "material": "acrylic",
+            "opacity": 88,
+            "shadow": 10
+          },
+          "width": 640
+        },
+        "taskbar": {
+          "alignment": "center",
+          "auto_hide": false,
+          "clock": {
+            "color": null,
+            "font_size": 12,
+            "show_date": true,
+            "show_seconds": false,
+            "twenty_four_hour": true
+          },
+          "edge": "bottom",
+          "group_windows": true,
+          "height": 48,
+          "hover_animation": "lift",
+          "icon_size": 24,
+          "icon_spacing": 6,
+          "indicator": "dot",
+          "indicator_color": null,
+          "margin": 8,
+          "open_animation": "pop",
+          "show_badges": true,
+          "show_labels": false,
+          "show_on_all_monitors": true,
+          "show_tray": true,
+          "start_button_icon": null,
+          "style": "full_width",
+          "surface": {
+            "background": "#FFFFFF",
+            "blur": 24,
+            "border_color": "#00000014",
+            "border_width": 1,
+            "corner_radius": 0,
+            "glow": 0,
+            "glow_color": "#8B5CF6",
+            "gradient": {
+              "angle": 135,
+              "from": "#2E1065",
+              "to": "#0F0A1E"
+            },
+            "material": "acrylic",
+            "opacity": 88,
+            "shadow": 10
+          },
+          "tray_icon_size": 16,
+          "use_fristy_taskbar": false,
+          "width_percent": 60
+        },
+        "typography": {
+          "base_size": 13,
+          "family": "\"Segoe UI Variable\", \"Segoe UI\", Inter, system-ui, sans-serif",
+          "weight": 400
+        },
+        "wallpaper": "fristy://builtin/wallpapers/minimal-white",
+        "widgets": []
+      },
+      "window_layout": []
+    },
+    {
+      "fristy_integrations": [],
+      "gaming_mode": false,
+      "icon": "check",
+      "id": "productivity",
+      "name": "Productivity",
+      "notifications": {
+        "allow_list": [],
+        "do_not_disturb": false,
+        "mute_sounds": false,
+        "show_banners": true
+      },
+      "pinned_apps": [],
+      "sound_volume_percent": 100,
+      "theme": {
+        "author": "FRISTY",
+        "cursor_pack": null,
+        "description": "Neutral greys, left-aligned taskbar, no glow.",
+        "dock": {
+          "auto_hide": false,
+          "edge": "bottom",
+          "enabled": false,
+          "icon_size": 48,
+          "magnification": 160,
+          "show_on_all_monitors": false,
+          "show_running": true,
+          "spacing": 8,
+          "surface": {
+            "background": "#F8FAFC",
+            "blur": 24,
+            "border_color": "#0F172A1A",
+            "border_width": 1,
+            "corner_radius": 8,
+            "glow": 0,
+            "glow_color": "#8B5CF6",
+            "gradient": {
+              "angle": 135,
+              "from": "#2E1065",
+              "to": "#0F0A1E"
+            },
+            "material": "mica",
+            "opacity": 92,
+            "shadow": 16
+          }
+        },
+        "icon_pack": null,
+        "id": "clean-professional",
+        "island": {
+          "collapsed_width": 200,
+          "edge": "top",
+          "enabled": false,
+          "expand_on_hover": true,
+          "expanded_width": 420,
+          "modules": [
+            "media",
+            "cpu",
+            "ram",
+            "microphone",
+            "timer",
+            "notifications"
+          ],
+          "offset_percent": 0,
+          "surface": {
+            "background": "#000000",
+            "blur": 24,
+            "border_color": "#FFFFFF22",
+            "border_width": 1,
+            "corner_radius": 24,
+            "glow": 0,
+            "glow_color": "#8B5CF6",
+            "gradient": {
+              "angle": 135,
+              "from": "#2E1065",
+              "to": "#0F0A1E"
+            },
+            "material": "solid",
+            "opacity": 100,
+            "shadow": 16
+          }
+        },
+        "motion": {
+          "reduce_motion": false,
+          "speed_percent": 100
+        },
+        "name": "Clean Professional",
+        "native": {
+          "accent_color": "#2563EB",
+          "accent_on_taskbar": null,
+          "accent_on_title_bars": null,
+          "apps_dark_mode": false,
+          "cursor_scheme": null,
+          "sound_scheme": null,
+          "system_dark_mode": false,
+          "taskbar_alignment": "left",
+          "taskbar_auto_hide": null,
+          "transparency_effects": null,
+          "wallpaper": null
+        },
+        "palette": {
+          "accent": "#0EA5E9",
+          "background": "#F1F5F9",
+          "dark_mode": false,
+          "foreground": "#0F172A",
+          "primary": "#2563EB",
+          "secondary": "#475569"
+        },
+        "schema": 1,
+        "sound_pack": null,
+        "start_menu": {
+          "background_image": null,
+          "columns": 6,
+          "enabled": false,
+          "folders": [
+            "Documents",
+            "Downloads",
+            "Pictures"
+          ],
+          "grid": true,
+          "height": 720,
+          "layout": "windows11",
+          "sections": [
+            "search",
+            "pinned",
+            "recent",
+            "fristy_apps",
+            "profile",
+            "power"
+          ],
+          "surface": {
+            "background": "#F8FAFC",
+            "blur": 24,
+            "border_color": "#0F172A1A",
+            "border_width": 1,
+            "corner_radius": 8,
+            "glow": 0,
+            "glow_color": "#8B5CF6",
+            "gradient": {
+              "angle": 135,
+              "from": "#2E1065",
+              "to": "#0F0A1E"
+            },
+            "material": "mica",
+            "opacity": 92,
+            "shadow": 16
+          },
+          "width": 640
+        },
+        "taskbar": {
+          "alignment": "left",
+          "auto_hide": false,
+          "clock": {
+            "color": null,
+            "font_size": 12,
+            "show_date": true,
+            "show_seconds": false,
+            "twenty_four_hour": true
+          },
+          "edge": "bottom",
+          "group_windows": true,
+          "height": 48,
+          "hover_animation": "lift",
+          "icon_size": 24,
+          "icon_spacing": 6,
+          "indicator": "pill",
+          "indicator_color": null,
+          "margin": 8,
+          "open_animation": "pop",
+          "show_badges": true,
+          "show_labels": false,
+          "show_on_all_monitors": true,
+          "show_tray": true,
+          "start_button_icon": null,
+          "style": "full_width",
+          "surface": {
+            "background": "#F8FAFC",
+            "blur": 24,
+            "border_color": "#0F172A1A",
+            "border_width": 1,
+            "corner_radius": 8,
+            "glow": 0,
+            "glow_color": "#8B5CF6",
+            "gradient": {
+              "angle": 135,
+              "from": "#2E1065",
+              "to": "#0F0A1E"
+            },
+            "material": "mica",
+            "opacity": 92,
+            "shadow": 16
+          },
+          "tray_icon_size": 16,
+          "use_fristy_taskbar": false,
+          "width_percent": 60
+        },
+        "typography": {
+          "base_size": 13,
+          "family": "\"Segoe UI Variable\", \"Segoe UI\", Inter, system-ui, sans-serif",
+          "weight": 400
+        },
+        "wallpaper": "fristy://builtin/wallpapers/clean-professional",
+        "widgets": []
+      },
+      "window_layout": []
+    },
+    {
+      "fristy_integrations": [],
+      "gaming_mode": false,
+      "icon": "broadcast",
+      "id": "streaming",
+      "name": "Streaming",
+      "notifications": {
+        "allow_list": [],
+        "do_not_disturb": true,
+        "mute_sounds": false,
+        "show_banners": true
+      },
+      "pinned_apps": [],
+      "sound_volume_percent": 100,
+      "theme": {
+        "author": "FRISTY",
+        "cursor_pack": null,
+        "description": "Electric blue glow on midnight navy.",
+        "dock": {
+          "auto_hide": false,
+          "edge": "bottom",
+          "enabled": false,
+          "icon_size": 48,
+          "magnification": 160,
+          "show_on_all_monitors": false,
+          "show_running": true,
+          "spacing": 8,
+          "surface": {
+            "background": "#071330",
+            "blur": 24,
+            "border_color": "#3B82F680",
+            "border_width": 1,
+            "corner_radius": 20,
+            "glow": 20,
+            "glow_color": "#3B82F6",
+            "gradient": {
+              "angle": 135,
+              "from": "#2E1065",
+              "to": "#0F0A1E"
+            },
+            "material": "acrylic",
+            "opacity": 80,
+            "shadow": 16
+          }
+        },
+        "icon_pack": null,
+        "id": "neon-blue",
+        "island": {
+          "collapsed_width": 200,
+          "edge": "top",
+          "enabled": false,
+          "expand_on_hover": true,
+          "expanded_width": 420,
+          "modules": [
+            "media",
+            "cpu",
+            "ram",
+            "microphone",
+            "timer",
+            "notifications"
+          ],
+          "offset_percent": 0,
+          "surface": {
+            "background": "#000000",
+            "blur": 24,
+            "border_color": "#FFFFFF22",
+            "border_width": 1,
+            "corner_radius": 24,
+            "glow": 0,
+            "glow_color": "#8B5CF6",
+            "gradient": {
+              "angle": 135,
+              "from": "#2E1065",
+              "to": "#0F0A1E"
+            },
+            "material": "solid",
+            "opacity": 100,
+            "shadow": 16
+          }
+        },
+        "motion": {
+          "reduce_motion": false,
+          "speed_percent": 100
+        },
+        "name": "Neon Blue",
+        "native": {
+          "accent_color": "#3B82F6",
+          "accent_on_taskbar": null,
+          "accent_on_title_bars": null,
+          "apps_dark_mode": true,
+          "cursor_scheme": null,
+          "sound_scheme": null,
+          "system_dark_mode": true,
+          "taskbar_alignment": null,
+          "taskbar_auto_hide": null,
+          "transparency_effects": null,
+          "wallpaper": null
+        },
+        "palette": {
+          "accent": "#22D3EE",
+          "background": "#030712",
+          "dark_mode": true,
+          "foreground": "#E0F2FE",
+          "primary": "#3B82F6",
+          "secondary": "#06B6D4"
+        },
+        "schema": 1,
+        "sound_pack": null,
+        "start_menu": {
+          "background_image": null,
+          "columns": 6,
+          "enabled": false,
+          "folders": [
+            "Documents",
+            "Downloads",
+            "Pictures"
+          ],
+          "grid": true,
+          "height": 720,
+          "layout": "windows11",
+          "sections": [
+            "search",
+            "pinned",
+            "recent",
+            "fristy_apps",
+            "profile",
+            "power"
+          ],
+          "surface": {
+            "background": "#071330",
+            "blur": 24,
+            "border_color": "#3B82F680",
+            "border_width": 1,
+            "corner_radius": 16,
+            "glow": 20,
+            "glow_color": "#3B82F6",
+            "gradient": {
+              "angle": 135,
+              "from": "#2E1065",
+              "to": "#0F0A1E"
+            },
+            "material": "acrylic",
+            "opacity": 80,
+            "shadow": 16
+          },
+          "width": 640
+        },
+        "taskbar": {
+          "alignment": "center",
+          "auto_hide": false,
+          "clock": {
+            "color": null,
+            "font_size": 12,
+            "show_date": true,
+            "show_seconds": false,
+            "twenty_four_hour": true
+          },
+          "edge": "bottom",
+          "group_windows": true,
+          "height": 48,
+          "hover_animation": "lift",
+          "icon_size": 24,
+          "icon_spacing": 6,
+          "indicator": "pill",
+          "indicator_color": null,
+          "margin": 8,
+          "open_animation": "pop",
+          "show_badges": true,
+          "show_labels": false,
+          "show_on_all_monitors": true,
+          "show_tray": true,
+          "start_button_icon": null,
+          "style": "full_width",
+          "surface": {
+            "background": "#071330",
+            "blur": 24,
+            "border_color": "#3B82F680",
+            "border_width": 1,
+            "corner_radius": 0,
+            "glow": 20,
+            "glow_color": "#3B82F6",
+            "gradient": {
+              "angle": 135,
+              "from": "#2E1065",
+              "to": "#0F0A1E"
+            },
+            "material": "acrylic",
+            "opacity": 80,
+            "shadow": 16
+          },
+          "tray_icon_size": 16,
+          "use_fristy_taskbar": false,
+          "width_percent": 60
+        },
+        "typography": {
+          "base_size": 13,
+          "family": "\"Segoe UI Variable\", \"Segoe UI\", Inter, system-ui, sans-serif",
+          "weight": 400
+        },
+        "wallpaper": "fristy://builtin/wallpapers/neon-blue",
+        "widgets": []
+      },
+      "window_layout": []
+    },
+    {
+      "fristy_integrations": [],
+      "gaming_mode": false,
+      "icon": "film",
+      "id": "video-editing",
+      "name": "Video editing",
+      "notifications": {
+        "allow_list": [],
+        "do_not_disturb": false,
+        "mute_sounds": false,
+        "show_banners": true
+      },
+      "pinned_apps": [],
+      "sound_volume_percent": 100,
+      "theme": {
+        "author": "FRISTY",
+        "cursor_pack": null,
+        "description": "Pure black surfaces for OLED panels and minimal power draw.",
+        "dock": {
+          "auto_hide": false,
+          "edge": "bottom",
+          "enabled": false,
+          "icon_size": 48,
+          "magnification": 160,
+          "show_on_all_monitors": false,
+          "show_running": true,
+          "spacing": 8,
+          "surface": {
+            "background": "#000000",
+            "blur": 0,
+            "border_color": "#1F1F1F",
+            "border_width": 1,
+            "corner_radius": 20,
+            "glow": 0,
+            "glow_color": "#8B5CF6",
+            "gradient": {
+              "angle": 135,
+              "from": "#2E1065",
+              "to": "#0F0A1E"
+            },
+            "material": "solid",
+            "opacity": 100,
+            "shadow": 0
+          }
+        },
+        "icon_pack": null,
+        "id": "amoled-black",
+        "island": {
+          "collapsed_width": 200,
+          "edge": "top",
+          "enabled": false,
+          "expand_on_hover": true,
+          "expanded_width": 420,
+          "modules": [
+            "media",
+            "cpu",
+            "ram",
+            "microphone",
+            "timer",
+            "notifications"
+          ],
+          "offset_percent": 0,
+          "surface": {
+            "background": "#000000",
+            "blur": 24,
+            "border_color": "#FFFFFF22",
+            "border_width": 1,
+            "corner_radius": 24,
+            "glow": 0,
+            "glow_color": "#8B5CF6",
+            "gradient": {
+              "angle": 135,
+              "from": "#2E1065",
+              "to": "#0F0A1E"
+            },
+            "material": "solid",
+            "opacity": 100,
+            "shadow": 16
+          }
+        },
+        "motion": {
+          "reduce_motion": false,
+          "speed_percent": 80
+        },
+        "name": "AMOLED Black",
+        "native": {
+          "accent_color": "#FFFFFF",
+          "accent_on_taskbar": null,
+          "accent_on_title_bars": null,
+          "apps_dark_mode": true,
+          "cursor_scheme": null,
+          "sound_scheme": null,
+          "system_dark_mode": true,
+          "taskbar_alignment": null,
+          "taskbar_auto_hide": null,
+          "transparency_effects": null,
+          "wallpaper": null
+        },
+        "palette": {
+          "accent": "#22D3EE",
+          "background": "#000000",
+          "dark_mode": true,
+          "foreground": "#FFFFFF",
+          "primary": "#FFFFFF",
+          "secondary": "#9CA3AF"
+        },
+        "schema": 1,
+        "sound_pack": null,
+        "start_menu": {
+          "background_image": null,
+          "columns": 6,
+          "enabled": false,
+          "folders": [
+            "Documents",
+            "Downloads",
+            "Pictures"
+          ],
+          "grid": true,
+          "height": 720,
+          "layout": "windows11",
+          "sections": [
+            "search",
+            "pinned",
+            "recent",
+            "fristy_apps",
+            "profile",
+            "power"
+          ],
+          "surface": {
+            "background": "#000000",
+            "blur": 0,
+            "border_color": "#1F1F1F",
+            "border_width": 1,
+            "corner_radius": 16,
+            "glow": 0,
+            "glow_color": "#8B5CF6",
+            "gradient": {
+              "angle": 135,
+              "from": "#2E1065",
+              "to": "#0F0A1E"
+            },
+            "material": "solid",
+            "opacity": 100,
+            "shadow": 0
+          },
+          "width": 640
+        },
+        "taskbar": {
+          "alignment": "center",
+          "auto_hide": false,
+          "clock": {
+            "color": null,
+            "font_size": 12,
+            "show_date": true,
+            "show_seconds": false,
+            "twenty_four_hour": true
+          },
+          "edge": "bottom",
+          "group_windows": true,
+          "height": 48,
+          "hover_animation": "lift",
+          "icon_size": 24,
+          "icon_spacing": 6,
+          "indicator": "pill",
+          "indicator_color": null,
+          "margin": 8,
+          "open_animation": "pop",
+          "show_badges": true,
+          "show_labels": false,
+          "show_on_all_monitors": true,
+          "show_tray": true,
+          "start_button_icon": null,
+          "style": "full_width",
+          "surface": {
+            "background": "#000000",
+            "blur": 0,
+            "border_color": "#1F1F1F",
+            "border_width": 1,
+            "corner_radius": 0,
+            "glow": 0,
+            "glow_color": "#8B5CF6",
+            "gradient": {
+              "angle": 135,
+              "from": "#2E1065",
+              "to": "#0F0A1E"
+            },
+            "material": "solid",
+            "opacity": 100,
+            "shadow": 0
+          },
+          "tray_icon_size": 16,
+          "use_fristy_taskbar": false,
+          "width_percent": 60
+        },
+        "typography": {
+          "base_size": 13,
+          "family": "\"Segoe UI Variable\", \"Segoe UI\", Inter, system-ui, sans-serif",
+          "weight": 400
+        },
+        "wallpaper": "fristy://builtin/wallpapers/amoled-black",
+        "widgets": []
+      },
+      "window_layout": []
+    },
+    {
+      "fristy_integrations": [],
+      "gaming_mode": false,
+      "icon": "circle",
+      "id": "minimal",
+      "name": "Minimal desktop",
+      "notifications": {
+        "allow_list": [],
+        "do_not_disturb": false,
+        "mute_sounds": false,
+        "show_banners": true
+      },
+      "pinned_apps": [],
+      "sound_volume_percent": 100,
+      "theme": {
+        "author": "FRISTY",
+        "cursor_pack": null,
+        "description": "As little chrome as possible; wallpaper shows through.",
+        "dock": {
+          "auto_hide": false,
+          "edge": "bottom",
+          "enabled": false,
+          "icon_size": 48,
+          "magnification": 160,
+          "show_on_all_monitors": false,
+          "show_running": true,
+          "spacing": 8,
+          "surface": {
+            "background": "#141024",
+            "blur": 0,
+            "border_color": "#FFFFFF22",
+            "border_width": 0,
+            "corner_radius": 20,
+            "glow": 0,
+            "glow_color": "#8B5CF6",
+            "gradient": {
+              "angle": 135,
+              "from": "#2E1065",
+              "to": "#0F0A1E"
+            },
+            "material": "transparent",
+            "opacity": 0,
+            "shadow": 0
+          }
+        },
+        "icon_pack": null,
+        "id": "transparent",
+        "island": {
+          "collapsed_width": 200,
+          "edge": "top",
+          "enabled": false,
+          "expand_on_hover": true,
+          "expanded_width": 420,
+          "modules": [
+            "media",
+            "cpu",
+            "ram",
+            "microphone",
+            "timer",
+            "notifications"
+          ],
+          "offset_percent": 0,
+          "surface": {
+            "background": "#000000",
+            "blur": 24,
+            "border_color": "#FFFFFF22",
+            "border_width": 1,
+            "corner_radius": 24,
+            "glow": 0,
+            "glow_color": "#8B5CF6",
+            "gradient": {
+              "angle": 135,
+              "from": "#2E1065",
+              "to": "#0F0A1E"
+            },
+            "material": "solid",
+            "opacity": 100,
+            "shadow": 16
+          }
+        },
+        "motion": {
+          "reduce_motion": false,
+          "speed_percent": 100
+        },
+        "name": "Transparent",
+        "native": {
+          "accent_color": "#FFFFFF",
+          "accent_on_taskbar": null,
+          "accent_on_title_bars": null,
+          "apps_dark_mode": true,
+          "cursor_scheme": null,
+          "sound_scheme": null,
+          "system_dark_mode": true,
+          "taskbar_alignment": null,
+          "taskbar_auto_hide": null,
+          "transparency_effects": true,
+          "wallpaper": null
+        },
+        "palette": {
+          "accent": "#38BDF8",
+          "background": "#111827",
+          "dark_mode": true,
+          "foreground": "#FFFFFF",
+          "primary": "#FFFFFF",
+          "secondary": "#E5E7EB"
+        },
+        "schema": 1,
+        "sound_pack": null,
+        "start_menu": {
+          "background_image": null,
+          "columns": 6,
+          "enabled": false,
+          "folders": [
+            "Documents",
+            "Downloads",
+            "Pictures"
+          ],
+          "grid": true,
+          "height": 720,
+          "layout": "windows11",
+          "sections": [
+            "search",
+            "pinned",
+            "recent",
+            "fristy_apps",
+            "profile",
+            "power"
+          ],
+          "surface": {
+            "background": "#141024",
+            "blur": 0,
+            "border_color": "#FFFFFF22",
+            "border_width": 0,
+            "corner_radius": 16,
+            "glow": 0,
+            "glow_color": "#8B5CF6",
+            "gradient": {
+              "angle": 135,
+              "from": "#2E1065",
+              "to": "#0F0A1E"
+            },
+            "material": "transparent",
+            "opacity": 0,
+            "shadow": 0
+          },
+          "width": 640
+        },
+        "taskbar": {
+          "alignment": "center",
+          "auto_hide": false,
+          "clock": {
+            "color": null,
+            "font_size": 12,
+            "show_date": true,
+            "show_seconds": false,
+            "twenty_four_hour": true
+          },
+          "edge": "bottom",
+          "group_windows": true,
+          "height": 48,
+          "hover_animation": "lift",
+          "icon_size": 24,
+          "icon_spacing": 6,
+          "indicator": "pill",
+          "indicator_color": null,
+          "margin": 8,
+          "open_animation": "pop",
+          "show_badges": true,
+          "show_labels": false,
+          "show_on_all_monitors": true,
+          "show_tray": true,
+          "start_button_icon": null,
+          "style": "full_width",
+          "surface": {
+            "background": "#141024",
+            "blur": 0,
+            "border_color": "#FFFFFF22",
+            "border_width": 0,
+            "corner_radius": 0,
+            "glow": 0,
+            "glow_color": "#8B5CF6",
+            "gradient": {
+              "angle": 135,
+              "from": "#2E1065",
+              "to": "#0F0A1E"
+            },
+            "material": "transparent",
+            "opacity": 0,
+            "shadow": 0
+          },
+          "tray_icon_size": 16,
+          "use_fristy_taskbar": false,
+          "width_percent": 60
+        },
+        "typography": {
+          "base_size": 13,
+          "family": "\"Segoe UI Variable\", \"Segoe UI\", Inter, system-ui, sans-serif",
+          "weight": 400
+        },
+        "wallpaper": "fristy://builtin/wallpapers/transparent",
+        "widgets": []
+      },
+      "window_layout": []
+    }
+  ]
+}
