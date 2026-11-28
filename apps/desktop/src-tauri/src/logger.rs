@@ -26,6 +26,6 @@ pub fn init(dir: &std::path::Path) {
         let _ = std::fs::rename(&p, dir.join("fristy.old.log"));
     }
     let f = std::fs::OpenOptions::new().create(true).append(true).open(p).ok();
-    let _ = log::set_boxed_logger(Box::new(FileLog(Mutex::new(f))));
+    let _ = log::set_logger(Box::leak(Box::new(FileLog(Mutex::new(f)))));
     log::set_max_level(log::LevelFilter::Info);
 }
