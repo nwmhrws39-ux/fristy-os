@@ -95,6 +95,7 @@ describe("windows taskbar overlays", () => {
     await act(async () => { fireEvent.click(screen.getAllByText("Taskbar")[0]); });
     await waitFor(() => expect(screen.getAllByText(/Windows taskbar · partial/).length).toBeGreaterThan(0));
     expect(screen.getAllByText(/via FRISTY taskbar/).length).toBeGreaterThan(0);
-    expect(screen.getByText("Reset taskbar")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reset taskbar" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Floating · rounded · light" })).toBeInTheDocument();
   });
 });

@@ -100,7 +100,7 @@ pub fn option_support(o: NativeOption, v: WindowsVersion) -> OptionSupport {
         Gradient => fristy("Windows can tint its taskbar with one colour only; gradients use the first colour natively"),
         RoundedCorners => Partial { mechanism: "Window region".into(), caveat: "Corners are clipped, not anti-aliased; jump lists and previews are unaffected".into() },
         Floating => Partial { mechanism: "Window region (inset from the screen edges)".into(), caveat: "Maximised windows still stop at the full taskbar height".into() },
-        Width => Partial { mechanism: "Window region (centred)".into(), caveat: "Use centre alignment so icons stay inside the visible part".into() },
+        Width => fristy("Windows keeps the tray and clock at the right edge of the screen, so its taskbar can't be made narrower without cutting them off"),
         Height | IconSize => {
             if v.build >= 22000 && v.build < 22621 {
                 NeedsExplorerRestart { mechanism: "TaskbarSi setting (small / medium / large)".into() }
@@ -167,7 +167,9 @@ pub fn derive(t: &TaskbarConfig, v: WindowsVersion) -> NativeTaskbarPlan {
     let shape = NativeTaskbarShape {
         corner_radius: s.corner_radius,
         margin: if floating { t.margin } else { 0 },
-        width_percent: if floating && t.style != TaskbarStyle::Segmented { t.width_percent } else { 100 },
+        // Windows keeps the tray and clock at the screen edge, so a narrower
+        // region would cut them off: the Windows taskbar always keeps its width.
+        width_percent: 100,
     };
     if t.edge != Edge::Bottom {
         note(NativeOption::Position);
@@ -234,7 +236,7 @@ mod tests {
         t.surface.corner_radius = 14;
         t.surface.material = Material::Gradient;
         let p = derive(&t, WindowsVersion::new(22631));
-        assert_eq!(p.shape, NativeTaskbarShape { corner_radius: 14, margin: 10, width_percent: 60 });
+        assert_eq!(p.shape, NativeTaskbarShape { corner_radius: 14, margin: 10, width_percent: 100 });
         assert!(p.needs_fristy_taskbar.iter().any(|(o, _)| *o == NativeOption::Gradient));
     }
 

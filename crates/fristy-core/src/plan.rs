@@ -234,9 +234,17 @@ pub fn effective_native(theme: &Theme) -> crate::theme::NativeSettings {
     let colour_changed = tb.surface.background != d.surface.background || tb.surface.material != d.surface.material && tb.surface.material == crate::theme::Material::Gradient;
     if !tb.use_fristy_taskbar && colour_changed {
         let c = if tb.surface.material == crate::theme::Material::Gradient { tb.surface.gradient.from } else { tb.surface.background };
-        n.accent_color = Some(c.with_alpha(255));
-        n.accent_on_taskbar = Some(true);
-        n.system_dark_mode = Some(true);
+        if c.is_dark() || c.luminance() < 0.45 {
+            // Windows can colour its taskbar only in dark Windows mode
+            n.accent_color = Some(c.with_alpha(255));
+            n.accent_on_taskbar = Some(true);
+            n.system_dark_mode = Some(true);
+        } else {
+            // light designs: Windows' own light, translucent taskbar
+            n.system_dark_mode = Some(false);
+            n.accent_on_taskbar = Some(false);
+            n.transparency_effects = Some(true);
+        }
     }
     if !tb.use_fristy_taskbar && matches!(tb.surface.material, crate::theme::Material::Transparent | crate::theme::Material::Blur | crate::theme::Material::Acrylic | crate::theme::Material::Mica) && n.transparency_effects.is_none() {
         n.transparency_effects = Some(true);
@@ -550,6 +558,15 @@ mod tests {
         // FRISTY taskbar target leaves Windows' accent alone
         t.taskbar.use_fristy_taskbar = true;
         let p = plan(&t, &caps(), &PlanOptions::default());
+        assert!(!p.ops.iter().any(|o| matches!(o, Op::SetRegistry { name, .. } if name == "AccentPalette")));
+    }
+
+    #[test]
+    fn light_colour_uses_windows_light_taskbar() {
+        let mut t = Theme::default();
+        t.taskbar.surface.background = crate::color::Color::rgb(235, 235, 240);
+        let p = plan(&t, &caps(), &PlanOptions::default());
+        assert!(p.ops.contains(&Op::SetRegistry { key: PERSONALIZE.into(), name: "SystemUsesLightTheme".into(), data: RegData::Dword(1) }));
         assert!(!p.ops.iter().any(|o| matches!(o, Op::SetRegistry { name, .. } if name == "AccentPalette")));
     }
 

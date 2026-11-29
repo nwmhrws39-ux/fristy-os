@@ -45,6 +45,30 @@ export function TaskbarPage() {
   const { draft, set, settings, saveSettings, toast, apply, dirty, resetDraft, replaceDraft, boot, reloadBoot } = useStudio();
   const t = draft.taskbar;
   const native = !t.use_fristy_taskbar;
+  /** One click: the user's own Windows taskbar, floating + rounded + light,
+   *  with every Windows function kept (Start, tray, Win key). */
+  const styleWindowsTaskbar = async (dark: boolean) => {
+    try {
+      if (boot.safe_mode) await api.setSafeMode(false, false);
+      const s2 = { ...settings, plan: { ...settings.plan, allow_native_taskbar_effect: true, allow_hide_native_taskbar: false } };
+      await saveSettings(s2);
+      const next = {
+        ...draft,
+        start_menu: { ...draft.start_menu, enabled: false },
+        native: { ...draft.native, taskbar_alignment: "center" as const, taskbar_effect: null },
+        taskbar: {
+          ...draft.taskbar,
+          use_fristy_taskbar: false,
+          style: "floating" as const,
+          margin: 8,
+          width_percent: 100,
+          surface: { ...draft.taskbar.surface, material: "acrylic" as const, opacity: 70, corner_radius: 14, background: dark ? "#1C1C24" : "#F3F3F6" },
+        },
+      };
+      replaceDraft(next);
+      await apply(next);
+    } catch (e) { toast(String(e), "bad"); }
+  };
   const leaveSafeMode = async () => {
     try { await api.setSafeMode(false, false); await reloadBoot(); toast("Safe mode is off — you can apply changes now", "ok"); } catch (e) { toast(String(e), "bad"); }
   };
@@ -72,6 +96,14 @@ export function TaskbarPage() {
           <Button onClick={leaveSafeMode}>Leave safe mode</Button>
         </div>
       )}
+      <section className="mb-4 rounded-2xl border border-brand-500/50 bg-brand-600/10 p-4">
+        <h3 className="text-[15px] font-semibold">Style my Windows taskbar</h3>
+        <p className="text-xs text-ink-300 mt-0.5 mb-3">Keeps the original Windows taskbar with everything it does (Start, Win key, tray, clock) and only changes how it looks: floating above the screen edge with rounded corners. Applied immediately; <b>Reset taskbar</b> undoes it.</p>
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={() => styleWindowsTaskbar(false)}>Floating · rounded · light</Button>
+          <Button variant="ghost" onClick={() => styleWindowsTaskbar(true)}>Floating · rounded · dark</Button>
+        </div>
+      </section>
       <Section title="What to customize" desc={sup ? `Detected ${sup.windows} (build ${sup.build}). FRISTY changes the real Windows taskbar wherever this build allows, and offers FRISTY's own taskbar or overlays for everything else.` : undefined}
         right={<div className="flex gap-2">
           <Button variant="ghost" small onClick={async () => { stopLive(); try { replaceDraft(await api.resetWindowsTaskbar()); toast("Windows taskbar reset to its original look", "ok"); } catch (e) { toast(String(e), "bad"); } }}>Reset taskbar</Button>
