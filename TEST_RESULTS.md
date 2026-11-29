@@ -28,6 +28,8 @@ Machine: GitHub-hosted runner `windows-2025` — **Windows Server 2025, build 26
 
 **Run 46195985105 (surface test on the CI desktop session):** fixed a deadlock that prevented FRISTY windows from being created (reported by the user on Windows 11 25H2). After the fix: applying a theme with the FRISTY taskbar → 19 operations, the `FRISTY Taskbar` window exists and is visible at the expected floating position (205,600)–(819,648) on the 1024×768 runner screen. ✅ Apply took 12.9 s on the cold CI VM (WebView2 first start) — to be measured on a real PC.
 
+**Run 46252821722 (tray):** Windows' own hidden-icons panel opened through FRISTY with the Windows taskbar visible ✅ and with it hidden as when FRISTY's taskbar replaces it ✅ (panel `TopLevelWindowForOverflowXamlIsland` visible); left-click passed to a tray icon (Azure Arc) ✅; Windows taskbar restored ✅; clock overlay locator now finds the clock (`SystemTray.OmniButtonLeft`) ✅. Apply with FRISTY taskbar: 1.4–2.7 s.
+
 Caveats: a server SKU in a CI session is not a Windows 11 desktop — visual results (taskbar effects, overlays, AppBars, hotkey, crash recovery) still need the manual plan on a real PC. The clock element found by UI Automation was 32 px wide, which may be a tray icon rather than the clock on client builds (BUGS #13).
 
 ## Not yet tested on a Windows 11 desktop (must be run on a Windows 11 PC)
