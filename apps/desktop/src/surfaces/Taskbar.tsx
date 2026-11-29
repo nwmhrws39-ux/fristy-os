@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Bell, ChevronUp, Pin, PinOff, Volume2, Wifi, X, Minus, ArrowUpToLine, Square } from "lucide-react";
-import { useMemo, useState, type CSSProperties, type DragEvent } from "react";
+import { useEffect, useMemo, useState, type CSSProperties, type DragEvent } from "react";
 import { api } from "../lib/api";
 import { useClock, useIcon } from "../lib/hooks";
 import { hexToRgba, spring, surfaceStyle } from "../lib/theme";
@@ -64,6 +64,14 @@ export function Taskbar({ theme, windows, pinned, preview, animations = true, un
   const groups = useMemo(() => buildGroups(windows, pinned, c.group_windows), [windows, pinned, c.group_windows]);
   const [menu, setMenu] = useState<{ g: Group; x: number; y: number } | null>(null);
   const [drag, setDrag] = useState<string | null>(null);
+  const [trayItems, setTrayItems] = useState<{ name: string; exe_path: string | null }[]>([]);
+  useEffect(() => {
+    if (preview || !c.show_tray) return;
+    const f = () => api.trayItems().then(setTrayItems).catch(() => {});
+    f();
+    const t = setInterval(f, 5000);
+    return () => clearInterval(t);
+  }, [preview, c.show_tray]);
   const now = useClock(c.clock.show_seconds);
   const sp = spring(theme.motion, animations);
   const indicatorColor = c.indicator_color ?? p.accent;
@@ -206,7 +214,8 @@ export function Taskbar({ theme, windows, pinned, preview, animations = true, un
 
   const tray = c.show_tray && (
     <div style={{ display: "flex", flexDirection: vertical ? "column" : "row", alignItems: "center", gap: 2 }} className="shrink-0">
-      <button aria-label="Show hidden icons" className="rounded-md p-1.5 hover:bg-white/10"><ChevronUp size={c.tray_icon_size} /></button>
+      <button aria-label="Show hidden icons" title="Show hidden icons" onClick={() => !preview && api.trayOverflow().catch(console.warn)} className="rounded-md p-1.5 hover:bg-white/10"><ChevronUp size={c.tray_icon_size} /></button>
+      {trayItems.map((t) => <TrayIcon key={t.name} name={t.name} exe={t.exe_path} size={c.tray_icon_size} preview={preview} />)}
       <button aria-label="Quick settings" onClick={() => !preview && api.toggleSurface("quick")} className="flex items-center gap-1.5 rounded-md px-2 py-1.5 hover:bg-white/10" style={{ flexDirection: vertical ? "column" : "row" }}>
         <Wifi size={c.tray_icon_size} /> <Volume2 size={c.tray_icon_size} />
       </button>
@@ -246,6 +255,20 @@ export function Taskbar({ theme, windows, pinned, preview, animations = true, un
         </div>
       )}
     </div>
+  );
+}
+
+/** A Windows notification-area icon shown in the FRISTY taskbar. Left
+ *  click is passed to the real icon; right click opens Windows' own panel
+ *  where the app's native menu is available. */
+function TrayIcon({ name, exe, size, preview }: { name: string; exe: string | null; size: number; preview?: boolean }) {
+  const src = useIcon(exe, "file");
+  return (
+    <button title={name} aria-label={name.split("\n")[0]} className="rounded-md p-1 hover:bg-white/10"
+      onClick={() => !preview && api.trayClick(name).catch(console.warn)}
+      onContextMenu={(e) => { e.preventDefault(); if (!preview) api.trayOverflow().catch(console.warn); }}>
+      {src ? <img src={src} width={size} height={size} alt="" draggable={false} /> : <span className="grid place-items-center rounded bg-white/15 text-[9px] font-semibold" style={{ width: size, height: size }}>{name.slice(0, 1)}</span>}
+    </button>
   );
 }
 

@@ -157,6 +157,27 @@ fn analyze(p: &Path) -> String {
 
 /// Returns Some(exit code) if a CLI action was handled.
 pub fn run(args: &[String]) -> Option<i32> {
+    if args.iter().any(|a| a == "--tray-test") {
+        // CI only: hides the Windows taskbar briefly, then restores it.
+        let mut out = Vec::new();
+        let items = fristy_win::tray::items();
+        out.push(format!("tray items: {}", items.iter().map(|i| format!("{} [{}]", i.name.lines().next().unwrap_or(""), i.exe_path.clone().unwrap_or_default())).collect::<Vec<_>>().join(" | ")));
+        let _ = fristy_win::taskbar::set_native_visible(false);
+        std::thread::sleep(std::time::Duration::from_millis(800));
+        let opened = fristy_win::tray::open_overflow();
+        std::thread::sleep(std::time::Duration::from_millis(1500));
+        out.push(format!("{} open overflow with Windows taskbar hidden: invoked={opened} panel_visible={}", if fristy_win::tray::overflow_open() { "PASS" } else { "FAIL" }, fristy_win::tray::overflow_open()));
+        if let Some(first) = items.first() {
+            out.push(format!("click '{}': {}", first.name.lines().next().unwrap_or(""), fristy_win::tray::click(&first.name)));
+        }
+        let _ = fristy_win::taskbar::set_native_visible(true);
+        out.push(format!("Windows taskbar restored visible: {}", fristy_win::taskbar::native_visible()));
+        out.push(format!("clock located at: {:?}", fristy_win::uia::clock_rect().map(|r| (r.left, r.top, r.right, r.bottom))));
+        let dir = fristy_win::platform::fristy_data_dir();
+        let _ = std::fs::create_dir_all(&dir);
+        let _ = std::fs::write(dir.join("tray-test.txt"), out.join("\n"));
+        return Some(0);
+    }
     if args.iter().any(|a| a == "--dump-taskbar-uia") {
         let mut txt = String::new();
         for cls in ["Shell_TrayWnd", "TopLevelWindowForOverflowXamlIsland", "NotifyIconOverflowWindow"] {

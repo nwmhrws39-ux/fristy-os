@@ -59,7 +59,7 @@ async function previewInvoke<R>(cmd: string, args: Record<string, unknown> = {})
     case "list_windows": case "monitors": case "list_apps": case "recent_files": case "search_files": case "notifications": case "snapshots":
     case "user_themes": case "installed_packages": case "originals": case "capture_layout": case "package_versions":
       return r([]);
-    case "ecosystem": return r([]);
+    case "ecosystem": case "tray_items": return r([]);
     case "native_taskbar_support": return r(previewSupport());
     case "budget": case "now_playing": case "app_icon": case "file_icon": case "known_folder": case "store_catalog": return r(null);
     case "remote_info": return r({ enabled: false, running: false, address: null, devices: [], audit: [] } satisfies T.RemoteInfo);
@@ -187,5 +187,8 @@ export const api = {
   resetWindowsTaskbar: () => call<T.Theme>("reset_windows_taskbar"),
   restartExplorer: () => call("restart_explorer"),
   overlayStartClick: () => call("overlay_start_click"),
+  trayItems: () => call<{ name: string; exe_path: string | null; promoted: boolean }[]>("tray_items"),
+  trayClick: (name: string) => call("tray_click", { name }),
+  trayOverflow: () => call("tray_overflow"),
   resourceUsage: () => call<{ self_cpu_percent: number | null; self_ram_bytes: number | null; surfaces: string[]; budget: T.Budget | null }>("resource_usage"),
 };

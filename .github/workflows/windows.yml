@@ -47,6 +47,12 @@ jobs:
           "--- fristy.log:"; Get-Content "$env:LOCALAPPDATA\FRISTY\fristy.log" -ErrorAction SilentlyContinue
           "--- watchdog.log:"; Get-Content "$env:LOCALAPPDATA\FRISTY\watchdog.log" -ErrorAction SilentlyContinue
           Wait-Process -Id $app.Id -Timeout 30 -ErrorAction SilentlyContinue
+      - name: Tray test - open Windows hidden-icons panel with the taskbar hidden (CI VM only)
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          Start-Process target\x86_64-pc-windows-msvc\release\FristyOS.exe -ArgumentList "--tray-test" -Wait
+          Get-Content "$env:LOCALAPPDATA\FRISTY\tray-test.txt"
       - name: Dump Windows taskbar UI Automation tree (read-only)
         shell: pwsh
         continue-on-error: true

@@ -199,7 +199,7 @@ fn main() {
             extras::sound_events, extras::set_event_sound, extras::play_sound, extras::wallpaper_library, extras::import_wallpaper, extras::wallpaper_url,
             extras::legal_doc,
             commands::native_taskbar_support, commands::native_taskbar_preview, commands::native_taskbar_preview_end, commands::reset_windows_taskbar,
-            commands::restart_explorer, commands::overlay_start_click,
+            commands::restart_explorer, commands::overlay_start_click, commands::tray_items, commands::tray_click, commands::tray_overflow,
         ])
         .setup(move |app| {
             let h = app.handle().clone();

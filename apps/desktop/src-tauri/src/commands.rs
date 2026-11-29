@@ -951,3 +951,23 @@ pub async fn overlay_start_click(app: AppHandle) -> R<()> {
         Ok(())
     }
 }
+
+// ---- notification area (tray) --------------------------------------------------
+
+#[tauri::command]
+pub async fn tray_items() -> Vec<fristy_win::tray::TrayItem> {
+    tauri::async_runtime::spawn_blocking(fristy_win::tray::items).await.unwrap_or_default()
+}
+
+#[tauri::command]
+pub async fn tray_click(name: String) -> R<()> {
+    let ok = tauri::async_runtime::spawn_blocking(move || fristy_win::tray::click(&name)).await.map_err(e)?;
+    if ok { Ok(()) } else { Err("That icon is no longer in the notification area".into()) }
+}
+
+/// Open Windows' own hidden-icons panel (real icons and right-click menus).
+#[tauri::command]
+pub async fn tray_overflow() -> R<()> {
+    let ok = tauri::async_runtime::spawn_blocking(fristy_win::tray::open_overflow).await.map_err(e)?;
+    if ok { Ok(()) } else { Err("Windows' hidden-icons panel could not be opened".into()) }
+}

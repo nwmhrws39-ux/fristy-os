@@ -39,10 +39,10 @@ pub fn start_button_rect() -> Option<RECT> {
 pub fn clock_rect() -> Option<RECT> {
     let a = automation()?;
     let root = taskbar_root(&a)?;
-    // 22H2+: "SystemTrayIcon" with a clock name; 21H2: TrayClockWClass
-    find_by(&a, &root, UIA_ClassNamePropertyId, "TrayClockWClass")
-        .or_else(|| find_by(&a, &root, UIA_AutomationIdPropertyId, "SystemTrayIcon"))
-        .or_else(|| find_by(&a, &root, UIA_AutomationIdPropertyId, "ClockButton"))
+    // 22H2+: the clock/date is the "OmniButtonLeft" tray button
+    // (verified on build 26100); 21H2: TrayClockWClass.
+    find_by(&a, &root, UIA_ClassNamePropertyId, "SystemTray.OmniButtonLeft")
+        .or_else(|| find_by(&a, &root, UIA_ClassNamePropertyId, "TrayClockWClass"))
 }
 
 /// One element of the Windows taskbar's UI Automation tree.

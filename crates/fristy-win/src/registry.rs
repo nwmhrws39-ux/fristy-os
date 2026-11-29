@@ -169,3 +169,22 @@ fn list_value_names(root: HKEY, key: &str) -> Result<Vec<String>, PlatformError>
     }
     Ok(out)
 }
+
+/// List subkey names under an HKCU key (read-only).
+pub fn list_subkeys_hkcu(key: &str) -> Result<Vec<String>, PlatformError> {
+    let Some(k) = open(HKEY_CURRENT_USER, key, KEY_READ)? else { return Ok(vec![]) };
+    let mut out = Vec::new();
+    for i in 0.. {
+        let mut buf = [0u16; 256];
+        let mut len = buf.len() as u32;
+        let r = unsafe { RegEnumKeyExW(k.0, i, Some(windows::core::PWSTR(buf.as_mut_ptr())), &mut len, None, None, None, None) };
+        if r.is_err() {
+            break;
+        }
+        out.push(String::from_utf16_lossy(&buf[..len as usize]));
+        if out.len() > 512 {
+            break;
+        }
+    }
+    Ok(out)
+}

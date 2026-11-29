@@ -28,3 +28,4 @@ pub mod platform;
 pub mod dialog;
 pub mod uia;
 pub mod winkey;
+pub mod tray;
