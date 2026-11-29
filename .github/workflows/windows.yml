@@ -98,5 +98,5 @@ jobs:
             Automatic build of `main` on a real Windows machine (GitHub Actions, MSVC, WebView2 runtime embedded).
             **Pre-release:** Windows integration has only been checked by the read-only self test in CI (see `self-test-ci.txt`).
             **Download: `FRISTY-OS-setup-x64.exe` below** (the "Source code" ZIP files are added by GitHub automatically — you don't need them).
-          Install: run `FRISTY-OS-setup-x64.exe` (per-user, no admin). SmartScreen: More info → Run anyway.
+            Install: run `FRISTY-OS-setup-x64.exe` (per-user, no admin). SmartScreen: More info → Run anyway.
             Emergency: Ctrl+Alt+Shift+F12 restores the Windows taskbar.
