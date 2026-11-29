@@ -162,6 +162,16 @@ pub fn run(args: &[String]) -> Option<i32> {
         let mut out = Vec::new();
         let items = fristy_win::tray::items();
         out.push(format!("tray items: {}", items.iter().map(|i| format!("{} [{}]", i.name.lines().next().unwrap_or(""), i.exe_path.clone().unwrap_or_default())).collect::<Vec<_>>().join(" | ")));
+        let visible_open = fristy_win::tray::open_overflow();
+        std::thread::sleep(std::time::Duration::from_millis(1500));
+        out.push(format!("{} open overflow with Windows taskbar visible: invoked={visible_open} panel_visible={}", if fristy_win::tray::overflow_open() { "PASS" } else { "FAIL" }, fristy_win::tray::overflow_open()));
+        // close Windows' panel with Escape
+        {
+            use windows::Win32::UI::Input::KeyboardAndMouse::*;
+            let k = |up: bool| INPUT { r#type: INPUT_KEYBOARD, Anonymous: INPUT_0 { ki: KEYBDINPUT { wVk: VK_ESCAPE, dwFlags: if up { KEYEVENTF_KEYUP } else { KEYBD_EVENT_FLAGS(0) }, ..Default::default() } } };
+            unsafe { SendInput(&[k(false), k(true)], std::mem::size_of::<INPUT>() as i32) };
+        }
+        std::thread::sleep(std::time::Duration::from_millis(800));
         let _ = fristy_win::taskbar::set_native_visible(false);
         std::thread::sleep(std::time::Duration::from_millis(800));
         let opened = fristy_win::tray::open_overflow();

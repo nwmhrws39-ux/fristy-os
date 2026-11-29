@@ -139,19 +139,48 @@ fn invoke(e: &IUIAutomationElement) -> bool {
     false
 }
 
-/// Open Windows' own "Show hidden icons" panel.
-pub fn open_overflow() -> bool {
+fn try_open_overflow() -> bool {
     let Some(a) = automation() else { return false };
     let Some(root) = tray_root(&a) else { return false };
     find_all(&a, &root, "SystemTrayIcon").iter().find(|e| class_of(e) == "SystemTray.NormalButton").map(invoke).unwrap_or(false)
 }
 
-/// Click a tray icon (left click) by its name.
-pub fn click(name: &str) -> bool {
+fn try_click(name: &str) -> bool {
     let Some(a) = automation() else { return false };
     let Some(root) = tray_root(&a) else { return false };
     let want = name.lines().next().unwrap_or(name);
     find_all(&a, &root, "NotifyItemIcon").iter().find(|e| name_of(e).lines().next().unwrap_or("") == want).map(invoke).unwrap_or(false)
+}
+
+/// Windows ignores clicks on its taskbar buttons while the taskbar window
+/// is hidden. When FRISTY's taskbar replaces it (auto-hide + hidden), show
+/// it for the action — auto-hide keeps it out of sight at the screen edge —
+/// and keep it showing while Windows' hidden-icons panel is open.
+fn with_taskbar_shown(f: impl Fn() -> bool) -> bool {
+    if f() {
+        return true;
+    }
+    if !crate::taskbar::is_replaced() {
+        return false;
+    }
+    crate::taskbar::hold_shown(true);
+    std::thread::sleep(std::time::Duration::from_millis(200));
+    let ok = f();
+    if !ok {
+        crate::taskbar::hold_shown(false);
+    }
+    ok
+}
+
+/// Open Windows' own "Show hidden icons" panel.
+pub fn open_overflow() -> bool {
+    with_taskbar_shown(try_open_overflow)
+}
+
+/// Click a tray icon (left click) by its name.
+pub fn click(name: &str) -> bool {
+    let n = name.to_string();
+    with_taskbar_shown(move || try_click(&n))
 }
 
 /// Is Windows' overflow panel currently open?

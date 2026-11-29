@@ -79,9 +79,38 @@ pub fn set_native_visible(visible: bool) -> Result<(), PlatformError> {
     Ok(())
 }
 
+static HOLD: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+static HOLD_SINCE: std::sync::Mutex<Option<std::time::Instant>> = std::sync::Mutex::new(None);
+
+pub fn is_replaced() -> bool {
+    HIDDEN.load(std::sync::atomic::Ordering::SeqCst)
+}
+
+/// Temporarily show the (auto-hidden) Windows taskbar so Windows accepts an
+/// action on it; `keep_native_hidden` hides it again once Windows' panel
+/// has closed (or after 30 s at most).
+pub fn hold_shown(on: bool) {
+    HOLD.store(on, std::sync::atomic::Ordering::SeqCst);
+    *HOLD_SINCE.lock().unwrap() = on.then(std::time::Instant::now);
+    if on {
+        for h in tray_windows() {
+            unsafe {
+                let _ = ShowWindow(h, SW_SHOWNA);
+            }
+        }
+    }
+}
+
 /// Explorer can show its taskbar again (auto-hide slide-in, Explorer
 /// restart). Called every second while FRISTY's taskbar replaces it.
 pub fn keep_native_hidden() {
+    if HOLD.load(std::sync::atomic::Ordering::SeqCst) {
+        let elapsed = HOLD_SINCE.lock().unwrap().map(|t| t.elapsed().as_secs()).unwrap_or(99);
+        if (crate::tray::overflow_open() && elapsed < 30) || elapsed < 2 {
+            return;
+        }
+        HOLD.store(false, std::sync::atomic::Ordering::SeqCst);
+    }
     if HIDDEN.load(std::sync::atomic::Ordering::SeqCst) {
         for h in tray_windows() {
             unsafe {
