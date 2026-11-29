@@ -77,6 +77,14 @@ jobs:
         with:
           name: FRISTY-OS-installer
           path: out/*
+      - name: Keep only the installer EXE on the release page
+        if: github.event_name != 'pull_request'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $assets = gh api repos/${{ github.repository }}/releases/tags/preview --jq '.assets[] | select(.name != "FRISTY-OS-setup-x64.exe") | .id' 2>$null
+          foreach ($id in $assets) { gh api -X DELETE repos/${{ github.repository }}/releases/assets/$id }
       - name: Publish preview release
         if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
@@ -85,9 +93,10 @@ jobs:
           name: FRISTY OS preview (latest main build)
           prerelease: true
           make_latest: false
-          files: out/*
+          files: out/FRISTY-OS-setup-x64.exe
           body: |
             Automatic build of `main` on a real Windows machine (GitHub Actions, MSVC, WebView2 runtime embedded).
             **Pre-release:** Windows integration has only been checked by the read-only self test in CI (see `self-test-ci.txt`).
-            Install: run `FRISTY-OS-setup-x64.exe` (per-user, no admin). SmartScreen: More info → Run anyway.
+            **Download: `FRISTY-OS-setup-x64.exe` below** (the "Source code" ZIP files are added by GitHub automatically — you don't need them).
+          Install: run `FRISTY-OS-setup-x64.exe` (per-user, no admin). SmartScreen: More info → Run anyway.
             Emergency: Ctrl+Alt+Shift+F12 restores the Windows taskbar.
