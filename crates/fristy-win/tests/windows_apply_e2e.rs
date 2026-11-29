@@ -32,6 +32,8 @@ fn taskbar_colour_applies_and_restores_exactly() {
     t.taskbar.surface.background = Color::rgb(200, 20, 60);
     t.taskbar.surface.material = Material::Acrylic;
     t.taskbar.surface.corner_radius = 12;
+    t.taskbar.style = fristy_core::theme::TaskbarStyle::Floating;
+    t.taskbar.margin = 8;
     let caps = detect(fristy_win::version::windows_version(), true);
     let pl = plan(&t, &caps, &PlanOptions { allow_native_taskbar_effect: true, ..Default::default() });
     let rep = apply(&pf, &store, &t, &pl, None).expect("apply");
@@ -44,9 +46,13 @@ fn taskbar_colour_applies_and_restores_exactly() {
         other => panic!("AccentPalette not written: {other:?}"),
     }
     assert!(fristy_win::taskbar::native_visible(), "Windows taskbar must stay visible");
+    let region = fristy_win::taskbar::native_region_box();
+    println!("floating/rounded region on the Windows taskbar: {region:?}");
+    assert!(region.is_some(), "rounded/floating shape applied to the Windows taskbar");
 
     let r = restore_windows_defaults(&pf, &store).unwrap();
     assert!(r.errors.is_empty(), "{:?}", r.errors);
     assert_eq!(snapshot(&pf), before, "registry identical to the state before FRISTY");
     assert!(fristy_win::taskbar::native_visible());
+    assert_eq!(fristy_win::taskbar::native_region_box(), None, "shape removed by restore");
 }

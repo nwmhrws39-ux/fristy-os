@@ -394,3 +394,12 @@ pub fn restart_explorer() -> Result<(), PlatformError> {
     restart_explorer_if_missing();
     Ok(())
 }
+
+/// Bounding box of the region currently set on the Windows taskbar (None =
+/// no region, i.e. Windows' normal shape). Diagnostics/tests.
+pub fn native_region_box() -> Option<(i32, i32, i32, i32)> {
+    let h = *tray_windows().first()?;
+    let mut r = RECT::default();
+    let kind = unsafe { GetWindowRgnBox(h, &mut r) };
+    (kind.0 > 1).then_some((r.left, r.top, r.right, r.bottom))
+}
