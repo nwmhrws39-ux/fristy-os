@@ -307,8 +307,11 @@ fn region_for(h: HWND, s: NativeTaskbarShape) -> Option<(i32, i32, i32, i32, i32
     let m = sc(s.margin);
     let vis_w = ((w as i64 * s.width_percent.clamp(30, 100) as i64) / 100) as i32 - 2 * m;
     let x = (w - vis_w) / 2;
-    let y = m.min(ht / 3);
-    let rh = ht - y - m.min(ht / 3);
+    // keep the icon area: trim only a little at the top, leave a small
+    // floating gap above the screen edge at the bottom
+    let y = sc(2).min(ht / 8);
+    let bottom_gap = m.min(sc(6)).min(ht / 6);
+    let rh = ht - y - bottom_gap;
     Some((x, y, x + vis_w, y + rh, (sc(s.corner_radius) * 2).min(rh)))
 }
 
